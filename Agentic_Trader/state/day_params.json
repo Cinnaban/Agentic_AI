@@ -1,0 +1,12 @@
+{
+ "fast": 7,
+ "slow": 18,
+ "cross_lookback": 3,
+ "rsi_max": 72.0,
+ "rsi_exit": 85.0,
+ "atr_stop": 2.0,
+ "min_score": 0.0,
+ "use_model": true,
+ "hedge_trigger": -0.007,
+ "hedge_weight": 0.05
+}
