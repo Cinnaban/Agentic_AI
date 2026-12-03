@@ -12,20 +12,37 @@ Usage:
          start with a bold line.
 --dry-run  Validates token/channel/chunking and prints a preview WITHOUT posting.
 
-Prints a JSON result: {ok, channel_id, token_source, chunks, message_ids, errors}.
+Result JSON omits channel IDs and credential-source details; dry runs include a preview.
 Exit code 0 on success, 1 on post failure, 2 on config failure.
 """
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.request
 import urllib.error
 
-ENV_FILE = "/Users/bunnyhouse_mastercontrol/Agentic_AI/.env"
-DEFAULT_CHANNEL = "1546567252541706351"  # stockmanager_updates
+ENV_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
 DISCORD_API = "https://discord.com/api/v10/channels/{ch}/messages"
 CHUNK_LIMIT = 1900  # Discord hard limit is 2000
+DISCORD_ID_PATTERN = re.compile(r"(?<!\d)\d{17,20}(?!\d)")
+ENV_SECRET_ASSIGNMENT = re.compile(
+    r"(?m)^\s*[A-Z][A-Z0-9_]*(?:TOKEN|KEY|SECRET|PASSWORD|CHANNEL_ID)\s*="
+)
+
+
+def is_env_file(path):
+    names = (os.path.basename(path).lower(), os.path.basename(os.path.realpath(path)).lower())
+    return any(name == ".env" or name.startswith(".env.") or name.endswith(".env") for name in names)
+
+
+def looks_like_env_content(text):
+    if ENV_SECRET_ASSIGNMENT.search(text):
+        return True
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    assignments = sum(bool(re.match(r"^[A-Za-z_][A-Za-z0-9_]*\s*=", line)) for line in lines)
+    return bool(lines) and assignments / len(lines) >= 0.8
 
 
 def load_env_file(path):
@@ -46,12 +63,12 @@ def get_token():
     for k in ("DISCORD_BOT_TOKEN", "HERMES_DISCORD_TOKEN"):
         t = os.getenv(k)
         if t:
-            return t, "env:" + k
+            return t
     env = load_env_file(ENV_FILE)
     for k in ("DISCORD_BOT_TOKEN", "HERMES_DISCORD_TOKEN"):
         if env.get(k):
-            return env[k], "file:" + os.path.basename(ENV_FILE)
-    return None, None
+            return env[k]
+    return None
 
 
 def chunk_text(text, limit=CHUNK_LIMIT):
@@ -94,24 +111,23 @@ def post(token, channel, content):
             msg = json.loads(body) if body else {}
             return True, {"status": r.status, "message_id": msg.get("id")}, None
     except urllib.error.HTTPError as e:
-        try:
-            err = e.read().decode()[:300]
-        except Exception:
-            err = "(no body)"
-        return False, None, "HTTP %s: %s" % (e.code, err)
+        return False, None, "HTTP %s" % e.code
     except Exception as e:  # noqa: BLE001
-        return False, None, str(e)
+        return False, None, "request failed: %s" % type(e).__name__
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file", nargs="?", help="review text file, or '-' for stdin")
-    ap.add_argument("--channel", default=None)
+    ap.add_argument("--channel", default=None, help="Discord channel ID (or set DISCORD_UPDATES_CHANNEL_ID)")
     ap.add_argument("--title", default=None)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
     if a.file and a.file != "-":
+        if is_env_file(a.file):
+            print(json.dumps({"ok": False, "error": "environment files cannot be posted"}))
+            return 2
         try:
             with open(a.file) as f:
                 text = f.read()
@@ -121,14 +137,27 @@ def main():
     else:
         text = sys.stdin.read()
 
-    channel = str(a.channel or os.getenv("DISCORD_UPDATES_CHANNEL_ID") or DEFAULT_CHANNEL)
+    channel = str(a.channel or os.getenv("DISCORD_UPDATES_CHANNEL_ID") or "")
+    if not channel:
+        print(json.dumps({"ok": False, "error": "no Discord channel configured"}))
+        return 2
+    if not channel.isdigit():
+        print(json.dumps({"ok": False, "error": "Discord channel ID must contain only digits"}))
+        return 2
 
     if a.title:
         first = text.lstrip().split("\n", 1)[0]
         if not first.startswith("**"):
             text = "**%s**\n\n%s" % (a.title, text)
 
-    token, tsrc = get_token()
+    if looks_like_env_content(text):
+        print(json.dumps({"ok": False, "error": "environment-file content cannot be posted"}))
+        return 2
+    if DISCORD_ID_PATTERN.search(text):
+        print(json.dumps({"ok": False, "error": "Discord channel IDs cannot appear in posted content"}))
+        return 2
+
+    token = get_token()
     if not token:
         print(json.dumps({"ok": False, "error": "no DISCORD_BOT_TOKEN found (env or .env)"}))
         return 2
@@ -136,7 +165,7 @@ def main():
     chunks = chunk_text(text)
     if a.dry_run:
         print(json.dumps({
-            "ok": True, "dry_run": True, "channel_id": channel, "token_source": tsrc,
+            "ok": True, "dry_run": True,
             "chunks": len(chunks), "total_chars": len(text),
             "first_chunk_preview": chunks[0][:220] if chunks else "",
         }))
@@ -151,8 +180,7 @@ def main():
             errors.append("chunk%d: %s" % (i + 1, err))
 
     print(json.dumps({
-        "ok": not errors, "channel_id": channel, "token_source": tsrc,
-        "chunks": len(chunks), "message_ids": ids, "errors": errors,
+        "ok": not errors, "chunks": len(chunks), "message_ids": ids, "errors": errors,
     }))
     return 0 if not errors else 1
 
