@@ -1,0 +1,54 @@
+{
+  "job_id": "6e2526e5-1c9d-4bb0-8cac-43ae8421e84c",
+  "status": "completed",
+  "created_at": "2026-11-23T19:44:18.470548",
+  "updated_at": "2026-11-23T19:51:34.695355",
+  "data": {
+    "message": "Analyze SPCX",
+    "source": "discord",
+    "companies": [
+      {
+        "name": "SPCX",
+        "ticker": "SPCX",
+        "entity_type": "stock",
+        "ticker_source": null,
+        "instrument_classification": {
+          "classification_status": "resolved",
+          "classification_source": "Yahoo Finance quote type",
+          "industry": "Aerospace & Defense",
+          "sector": "Industrials"
+        },
+        "industry": "Aerospace & Defense",
+        "sector": "Industrials"
+      }
+    ],
+    "required_agents": {
+      "research": true,
+      "sentiment": true,
+      "quant": true,
+      "risk": true
+    },
+    "quality_review": {
+      "approved": true,
+      "confidence": 20,
+      "issues": [],
+      "strengths": [
+        "Signal reconciliation is internally consistent"
+      ],
+      "limitations": [
+        "Financial data unavailable",
+        "SEC facts unavailable",
+        "SEC filings unavailable",
+        "Macroeconomic data unavailable",
+        "Public discussion evidence unavailable",
+        "Current news evidence unavailable",
+        "Live market context unavailable",
+        "Quantitative analysis incomplete",
+        "Risk analysis incomplete",
+        "Independent challenger review incomplete"
+      ],
+      "review_source": "heuristic_fallback"
+    },
+    "final_status": "completed"
+  }
+}

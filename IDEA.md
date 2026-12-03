@@ -1,0 +1,1 @@
+Agentic_AI hosts a running stock agent, with a sub project on Agentic_Trading. This project manages a paper portfolio and tests profitability over day trading and options trading throughout the market.

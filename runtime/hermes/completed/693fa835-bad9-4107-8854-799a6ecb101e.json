@@ -1,0 +1,41 @@
+{
+  "job_id": "693fa835-bad9-4107-8854-799a6ecb101e",
+  "status": "completed",
+  "created_at": "2026-11-30T10:13:05.197350",
+  "updated_at": "2026-11-30T10:14:59.493767",
+  "data": {
+    "message": "Analyze MRNA",
+    "source": "discord",
+    "companies": [
+      {
+        "name": "MRNA",
+        "ticker": "MRNA",
+        "entity_type": "stock",
+        "ticker_source": null,
+        "instrument_classification": {
+          "classification_status": "resolved",
+          "classification_source": "Yahoo Finance quote type",
+          "industry": "Biotechnology",
+          "sector": "Healthcare"
+        },
+        "industry": "Biotechnology",
+        "sector": "Healthcare"
+      }
+    ],
+    "required_agents": {
+      "quant": true
+    },
+    "quality_review": {
+      "approved": false,
+      "issues": [
+        "Deterministic Reconciliation Validation is false",
+        "Risk output unavailable",
+        "Research output is null",
+        "Research agent returned no usable output",
+        "Risk agent output unavailable"
+      ],
+      "confidence": 65
+    },
+    "final_status": "completed"
+  }
+}

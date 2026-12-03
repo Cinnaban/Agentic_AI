@@ -1,0 +1,683 @@
+{
+  "job_id": "748f1271-ff87-4d53-a04b-8068e4fbfb55",
+  "status": "completed",
+  "created_at": "2026-12-01T07:50:31.364742",
+  "updated_at": "2026-12-01T08:14:12.283425",
+  "data": {
+    "message": "Compare VUG, QQQ and SCHD",
+    "source": "discord",
+    "companies": [
+      {
+        "name": "VUG",
+        "ticker": "VUG",
+        "entity_type": "etf",
+        "ticker_source": null,
+        "instrument_classification": {
+          "classification_status": "resolved",
+          "classification_source": "Yahoo Finance fund quote type"
+        },
+        "etf_context": {
+          "source": "Yahoo Finance",
+          "retrieved_at": "2026-11-12T14:30:49.515341+00:00",
+          "quote_type": null,
+          "fund_overview": {
+            "categoryName": "Large Growth",
+            "family": "Vanguard",
+            "legalType": "Exchange Traded Fund"
+          },
+          "fund_operations": [
+            {
+              "key": "Annual Report Expense Ratio",
+              "VUG": 0.00029999999,
+              "Category Average": 0.0089579
+            },
+            {
+              "key": "Annual Holdings Turnover",
+              "VUG": 0.12,
+              "Category Average": 0.6156
+            },
+            {
+              "key": "Total Net Assets",
+              "VUG": 1201532.2,
+              "Category Average": 1201532.2
+            }
+          ],
+          "asset_classes": {
+            "cashPosition": 0.00029999999,
+            "stockPosition": 0.9994,
+            "bondPosition": 0.0,
+            "preferredPosition": 0.0,
+            "convertiblePosition": 0.0,
+            "otherPosition": 0.0004
+          },
+          "top_holdings": [
+            {
+              "key": "NVDA",
+              "Name": "NVIDIA Corp",
+              "Holding Percent": 0.1348231
+            },
+            {
+              "key": "AAPL",
+              "Name": "Apple Inc",
+              "Holding Percent": 0.1250085
+            },
+            {
+              "key": "MSFT",
+              "Name": "Microsoft Corp",
+              "Holding Percent": 0.0974123
+            },
+            {
+              "key": "GOOGL",
+              "Name": "Alphabet Inc Class A",
+              "Holding Percent": 0.0515838
+            },
+            {
+              "key": "AVGO",
+              "Name": "Broadcom Inc",
+              "Holding Percent": 0.0433712
+            },
+            {
+              "key": "AMZN",
+              "Name": "Amazon.com Inc",
+              "Holding Percent": 0.0425988
+            },
+            {
+              "key": "META",
+              "Name": "Meta Platforms Inc Class A",
+              "Holding Percent": 0.0423264
+            },
+            {
+              "key": "GOOG",
+              "Name": "Alphabet Inc Class C",
+              "Holding Percent": 0.040895298
+            },
+            {
+              "key": "AMD",
+              "Name": "Advanced Micro Devices Inc",
+              "Holding Percent": 0.0265756
+            },
+            {
+              "key": "TSLA",
+              "Name": "Tesla Inc",
+              "Holding Percent": 0.0265308
+            }
+          ],
+          "sector_weightings": {
+            "realestate": 0.0088,
+            "consumer_cyclical": 0.1,
+            "basic_materials": 0.0038,
+            "consumer_defensive": 0.0126,
+            "technology": 0.5964,
+            "communication_services": 0.1496,
+            "financial_services": 0.038900003,
+            "utilities": 0.0,
+            "industrials": 0.044499997,
+            "energy": 0.0026,
+            "healthcare": 0.0429
+          },
+          "equity_holdings": [
+            {
+              "key": "Price/Earnings",
+              "VUG": 0.03243,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Book",
+              "VUG": 0.08599,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Sales",
+              "VUG": 0.11449,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Cashflow",
+              "VUG": 0.03714,
+              "Category Average": null
+            },
+            {
+              "key": "Median Market Cap",
+              "VUG": null,
+              "Category Average": null
+            },
+            {
+              "key": "3 Year Earnings Growth",
+              "VUG": null,
+              "Category Average": null
+            }
+          ],
+          "bond_holdings": [
+            {
+              "key": "Duration",
+              "VUG": null,
+              "Category Average": null
+            },
+            {
+              "key": "Maturity",
+              "VUG": null,
+              "Category Average": null
+            },
+            {
+              "key": "Credit Quality",
+              "VUG": null,
+              "Category Average": null
+            }
+          ],
+          "bond_ratings": {
+            "us_government": 0.0
+          },
+          "status": "available"
+        }
+      },
+      {
+        "name": "QQQ",
+        "ticker": "QQQ",
+        "entity_type": "etf",
+        "ticker_source": null,
+        "instrument_classification": {
+          "classification_status": "resolved",
+          "classification_source": "Yahoo Finance fund quote type"
+        },
+        "etf_context": {
+          "source": "Yahoo Finance",
+          "retrieved_at": "2026-12-01T15:50:31.194129+00:00",
+          "quote_type": null,
+          "fund_overview": {
+            "categoryName": "Large Growth",
+            "family": "Invesco",
+            "legalType": "Exchange Traded Fund"
+          },
+          "fund_operations": [
+            {
+              "key": "Annual Report Expense Ratio",
+              "QQQ": 0.0018000001,
+              "Category Average": 0.0089579
+            },
+            {
+              "key": "Annual Holdings Turnover",
+              "QQQ": 0.0,
+              "Category Average": 0.6156
+            },
+            {
+              "key": "Total Net Assets",
+              "QQQ": 763952.5,
+              "Category Average": 763952.5
+            }
+          ],
+          "asset_classes": {
+            "cashPosition": 0.0016,
+            "stockPosition": 0.9984,
+            "bondPosition": 0.0,
+            "preferredPosition": 0.0,
+            "convertiblePosition": 0.0,
+            "otherPosition": 0.0
+          },
+          "top_holdings": [
+            {
+              "key": "AAPL",
+              "Name": "Apple Inc",
+              "Holding Percent": 0.0815917
+            },
+            {
+              "key": "NVDA",
+              "Name": "NVIDIA Corp",
+              "Holding Percent": 0.080005705
+            },
+            {
+              "key": "MSFT",
+              "Name": "Microsoft Corp",
+              "Holding Percent": 0.062867396
+            },
+            {
+              "key": "MU",
+              "Name": "Micron Technology Inc",
+              "Holding Percent": 0.0447466
+            },
+            {
+              "key": "AMZN",
+              "Name": "Amazon.com Inc",
+              "Holding Percent": 0.0420532
+            },
+            {
+              "key": "AMD",
+              "Name": "Advanced Micro Devices Inc",
+              "Holding Percent": 0.0369033
+            },
+            {
+              "key": "TSLA",
+              "Name": "Tesla Inc",
+              "Holding Percent": 0.0340695
+            },
+            {
+              "key": "META",
+              "Name": "Meta Platforms Inc Class A",
+              "Holding Percent": 0.029663898
+            },
+            {
+              "key": "WMT",
+              "Name": "Walmart Inc",
+              "Holding Percent": 0.026898898
+            },
+            {
+              "key": "GOOGL",
+              "Name": "Alphabet Inc Class A",
+              "Holding Percent": 0.026636802
+            }
+          ],
+          "sector_weightings": {
+            "realestate": 0.0,
+            "consumer_cyclical": 0.1104,
+            "basic_materials": 0.0107,
+            "consumer_defensive": 0.0679,
+            "technology": 0.5801,
+            "communication_services": 0.1109,
+            "financial_services": 0.0022,
+            "utilities": 0.0117999995,
+            "industrials": 0.052600004,
+            "energy": 0.0050999997,
+            "healthcare": 0.0482
+          },
+          "equity_holdings": [
+            {
+              "key": "Price/Earnings",
+              "QQQ": 0.03516,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Book",
+              "QQQ": 0.1146,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Sales",
+              "QQQ": 0.16675,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Cashflow",
+              "QQQ": 0.04481,
+              "Category Average": null
+            },
+            {
+              "key": "Median Market Cap",
+              "QQQ": null,
+              "Category Average": null
+            },
+            {
+              "key": "3 Year Earnings Growth",
+              "QQQ": null,
+              "Category Average": null
+            }
+          ],
+          "bond_holdings": [
+            {
+              "key": "Duration",
+              "QQQ": null,
+              "Category Average": null
+            },
+            {
+              "key": "Maturity",
+              "QQQ": null,
+              "Category Average": null
+            },
+            {
+              "key": "Credit Quality",
+              "QQQ": null,
+              "Category Average": null
+            }
+          ],
+          "bond_ratings": {
+            "us_government": 0.0
+          },
+          "status": "available"
+        }
+      },
+      {
+        "name": "SCHD",
+        "ticker": "SCHD",
+        "entity_type": "etf",
+        "ticker_source": null,
+        "instrument_classification": {
+          "classification_status": "resolved",
+          "classification_source": "Yahoo Finance fund quote type"
+        },
+        "etf_context": {
+          "source": "Yahoo Finance",
+          "retrieved_at": "2026-11-12T14:30:48.604447+00:00",
+          "quote_type": null,
+          "fund_overview": {
+            "categoryName": "Large Value",
+            "family": "Schwab ETFs",
+            "legalType": "Exchange Traded Fund"
+          },
+          "fund_operations": [
+            {
+              "key": "Annual Report Expense Ratio",
+              "SCHD": 0.00059999997,
+              "Category Average": 0.0084701
+            },
+            {
+              "key": "Annual Holdings Turnover",
+              "SCHD": 0.4,
+              "Category Average": 0.5701
+            },
+            {
+              "key": "Total Net Assets",
+              "SCHD": 130788.25,
+              "Category Average": 130788.25
+            }
+          ],
+          "asset_classes": {
+            "cashPosition": 0.001,
+            "stockPosition": 0.9989,
+            "bondPosition": 0.0,
+            "preferredPosition": 0.0,
+            "convertiblePosition": 0.0,
+            "otherPosition": 0.0
+          },
+          "top_holdings": [
+            {
+              "key": "TXN",
+              "Name": "Texas Instruments Inc",
+              "Holding Percent": 0.0457825
+            },
+            {
+              "key": "COP",
+              "Name": "ConocoPhillips",
+              "Holding Percent": 0.0434774
+            },
+            {
+              "key": "CVX",
+              "Name": "Chevron Corp",
+              "Holding Percent": 0.043122303
+            },
+            {
+              "key": "PG",
+              "Name": "Procter & Gamble Co",
+              "Holding Percent": 0.0424353
+            },
+            {
+              "key": "KO",
+              "Name": "Coca-Cola Co",
+              "Holding Percent": 0.041342802
+            },
+            {
+              "key": "AMGN",
+              "Name": "Amgen Inc",
+              "Holding Percent": 0.040803
+            },
+            {
+              "key": "HD",
+              "Name": "The Home Depot Inc",
+              "Holding Percent": 0.0400759
+            },
+            {
+              "key": "UNH",
+              "Name": "UnitedHealth Group Inc",
+              "Holding Percent": 0.039484
+            },
+            {
+              "key": "MRK",
+              "Name": "Merck & Co Inc",
+              "Holding Percent": 0.0382339
+            },
+            {
+              "key": "PEP",
+              "Name": "PepsiCo Inc",
+              "Holding Percent": 0.0378983
+            }
+          ],
+          "sector_weightings": {
+            "realestate": 0.0,
+            "consumer_cyclical": 0.0682,
+            "basic_materials": 0.0,
+            "consumer_defensive": 0.198,
+            "technology": 0.1618,
+            "communication_services": 0.0552,
+            "financial_services": 0.0883,
+            "utilities": 0.00090000004,
+            "industrials": 0.0769,
+            "energy": 0.16409999,
+            "healthcare": 0.1865
+          },
+          "equity_holdings": [
+            {
+              "key": "Price/Earnings",
+              "SCHD": 0.05196,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Book",
+              "SCHD": 0.25968,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Sales",
+              "SCHD": 0.51699,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Cashflow",
+              "SCHD": 0.09246,
+              "Category Average": null
+            },
+            {
+              "key": "Median Market Cap",
+              "SCHD": null,
+              "Category Average": null
+            },
+            {
+              "key": "3 Year Earnings Growth",
+              "SCHD": null,
+              "Category Average": null
+            }
+          ],
+          "bond_holdings": [
+            {
+              "key": "Duration",
+              "SCHD": null,
+              "Category Average": null
+            },
+            {
+              "key": "Maturity",
+              "SCHD": null,
+              "Category Average": null
+            },
+            {
+              "key": "Credit Quality",
+              "SCHD": null,
+              "Category Average": null
+            }
+          ],
+          "bond_ratings": {
+            "us_government": 0.0
+          },
+          "status": "available"
+        }
+      }
+    ],
+    "required_agents": {
+      "research": true,
+      "quant": true,
+      "sentiment": true,
+      "risk": true
+    },
+    "comparison_result": {
+      "status": "completed",
+      "response": "Based on the supplied quantitative model results, there are notable differences between the three ETFs:\n\nVUG's model predicts a 1.07% positive return, while QQQ's model predicts a 0.71% positive return. SCHD's model predicts a -0.04% negative return. \n\nVUG and QQQ's models have high confidence in their bullish predictions, while SCHD's model has low confidence and predicts a neutral outcome.\n\nThe models assign VUG and QQQ a stability rating of average, while SCHD gets a good stability rating. \n\nVUG and QQQ get a strong bullish forecast consensus from quantitative models, while SCHD's forecast consensus is bullish.\n\nOver the next 30 days, the models predict VUG will return +10.03%, QQQ +10.76%, and SCHD -0.04%. Over 90 days, they predict +19.56% for VUG, +20.30% for QQQ, and +4.51% for SCHD. Over 180 days, the models predict +27.85% for VUG, +32.10% for QQQ, and +14.18% for SCHD.\n\nThe models rate VUG and QQQ's momentum as weak, while SCHD's momentum is rated excellent. The models rate SCHD as having excellent financial strength, while VUG and QQQ are rated as having poor financial strength.\n\nSo in summary, the supplied quantitative models and cross-referenced evidence show VUG and QQQ have similar bullish predictions, while SCHD is predicted to slightly underperform or slightly outperform based on the model and cross-referenced evidence, respectively."
+    },
+    "comparison_plan": {
+      "dimensions": [
+        "overview",
+        "business_model",
+        "competitive_position",
+        "growth",
+        "profitability",
+        "financial_strength",
+        "valuation",
+        "risk"
+      ],
+      "needs_quant": true,
+      "needs_research": true,
+      "needs_risk": true,
+      "needs_live": false,
+      "formula_opportunity": "helpful"
+    },
+    "custom_formula": {
+      "opportunity": "helpful",
+      "design": {
+        "name": "QQQ, VUG, SCHD Comparison Formula",
+        "purpose": "To compare the financial strength, growth, and valuation of VUG, QQQ, and SCHD ETFs.",
+        "components": [
+          {
+            "metric": "valuation_score",
+            "weight": 0.3,
+            "direction": "lower_is_better",
+            "reason": "Valuation metrics help assess if the ETFs are over or undervalued compared to their peers and historical averages."
+          },
+          {
+            "metric": "growth_score",
+            "weight": 0.4,
+            "direction": "higher_is_better",
+            "reason": "Growth metrics indicate the potential for the ETFs to increase in value, which is important for long-term investors."
+          },
+          {
+            "metric": "financial_strength_score",
+            "weight": 0.3,
+            "direction": "higher_is_better",
+            "reason": "Financial strength metrics provide insight into the overall health and stability of the ETFs, affecting their risk and return profiles."
+          }
+        ],
+        "how_created": "The formula components were selected based on their relevance to the user's question of comparing the three ETFs. The valuation, growth, and financial strength metrics were chosen to provide a comprehensive view of each ETF's investment potential. The weights were determined by the perceived importance of each category in answering the question.",
+        "why_important": "Combining these metrics allows for a multi-faceted comparison of the ETFs. Valuation assesses the current state of the market, growth considers the potential for future value increases, and financial strength evaluates the stability and health of each ETF. Together, these metrics paint a holistic picture of the three ETFs, helping investors make informed decisions.",
+        "assumptions": [
+          "The selected financial metrics are accurate and up-to-date.",
+          "Investors value the same factors when comparing ETFs.",
+          "The chosen weights accurately reflect the importance of each metric category."
+        ],
+        "limitations": [
+          "The formula does not consider individual investor goals or risk tolerance.",
+          "Different investors may prioritize different metrics based on their investment strategies.",
+          "The formula does not account for external factors, such as market conditions or economic changes, that could impact the ETFs' performance."
+        ]
+      },
+      "evaluation": {
+        "status": "completed",
+        "formula": {
+          "name": "QQQ, VUG, SCHD Comparison Formula",
+          "purpose": "To compare the financial strength, growth, and valuation of VUG, QQQ, and SCHD ETFs.",
+          "components": [
+            {
+              "metric": "valuation_score",
+              "weight": 0.3,
+              "direction": "lower_is_better",
+              "reason": "Valuation metrics help assess if the ETFs are over or undervalued compared to their peers and historical averages."
+            },
+            {
+              "metric": "growth_score",
+              "weight": 0.4,
+              "direction": "higher_is_better",
+              "reason": "Growth metrics indicate the potential for the ETFs to increase in value, which is important for long-term investors."
+            },
+            {
+              "metric": "financial_strength_score",
+              "weight": 0.3,
+              "direction": "higher_is_better",
+              "reason": "Financial strength metrics provide insight into the overall health and stability of the ETFs, affecting their risk and return profiles."
+            }
+          ],
+          "how_created": "The formula components were selected based on their relevance to the user's question of comparing the three ETFs. The valuation, growth, and financial strength metrics were chosen to provide a comprehensive view of each ETF's investment potential. The weights were determined by the perceived importance of each category in answering the question.",
+          "why_important": "Combining these metrics allows for a multi-faceted comparison of the ETFs. Valuation assesses the current state of the market, growth considers the potential for future value increases, and financial strength evaluates the stability and health of each ETF. Together, these metrics paint a holistic picture of the three ETFs, helping investors make informed decisions.",
+          "assumptions": [
+            "The selected financial metrics are accurate and up-to-date.",
+            "Investors value the same factors when comparing ETFs.",
+            "The chosen weights accurately reflect the importance of each metric category."
+          ],
+          "limitations": [
+            "The formula does not consider individual investor goals or risk tolerance.",
+            "Different investors may prioritize different metrics based on their investment strategies.",
+            "The formula does not account for external factors, such as market conditions or economic changes, that could impact the ETFs' performance."
+          ]
+        },
+        "scores": {
+          "VUG": {
+            "score": 0.35,
+            "components": {
+              "valuation_score": {
+                "normalized_value": 0.0,
+                "weight": 0.3,
+                "weighted_value": 0.0
+              },
+              "growth_score": {
+                "normalized_value": 0.5,
+                "weight": 0.4,
+                "weighted_value": 0.2
+              },
+              "financial_strength_score": {
+                "normalized_value": 0.5,
+                "weight": 0.3,
+                "weighted_value": 0.15
+              }
+            }
+          },
+          "QQQ": {
+            "score": 0.35,
+            "components": {
+              "valuation_score": {
+                "normalized_value": 0.0,
+                "weight": 0.3,
+                "weighted_value": 0.0
+              },
+              "growth_score": {
+                "normalized_value": 0.5,
+                "weight": 0.4,
+                "weighted_value": 0.2
+              },
+              "financial_strength_score": {
+                "normalized_value": 0.5,
+                "weight": 0.3,
+                "weighted_value": 0.15
+              }
+            }
+          },
+          "SCHD": {
+            "score": 0.65,
+            "components": {
+              "valuation_score": {
+                "normalized_value": 1.0,
+                "weight": 0.3,
+                "weighted_value": 0.3
+              },
+              "growth_score": {
+                "normalized_value": 0.5,
+                "weight": 0.4,
+                "weighted_value": 0.2
+              },
+              "financial_strength_score": {
+                "normalized_value": 0.5,
+                "weight": 0.3,
+                "weighted_value": 0.15
+              }
+            }
+          }
+        },
+        "ranking": [
+          {
+            "ticker": "SCHD",
+            "score": 0.65
+          },
+          {
+            "ticker": "VUG",
+            "score": 0.35
+          },
+          {
+            "ticker": "QQQ",
+            "score": 0.35
+          }
+        ]
+      }
+    },
+    "final_status": "completed"
+  }
+}

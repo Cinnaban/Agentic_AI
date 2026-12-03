@@ -1,0 +1,154 @@
+================================================================
+FinApp Weekly Review - Agentic_Trader (bunnyhouse_mastercontrol)
+Review date : 2026-11-24 (Tuesday) - initial pilot run
+Data as of  : 2026-11-24 session
+Scope       : ~/Agentic_AI/Agentic_Trader (remote), Grafana dataset
+             (state/trader_history.db), paper trading state
+             (state/paper_live.json), historical financial data
+================================================================
+
+HARD CONSTRAINTS (apply to every recommendation)
+- Paper trading only. No live Robinhood orders. ROBINHOOD_LIVE_ORDERS=false
+  must remain enforced by tests.
+- No naked options. Every option structure must remain defined-risk.
+- This review only recommends changes. Nothing was modified on the remote.
+
+----------------------------------------------------------------
+1. ACCOUNT SNAPSHOT (trader_history.db / paper_live.json)
+----------------------------------------------------------------
+- Equity      : $5,309.26  (+6.19% vs $5,000 start, account created 2026-10-15, ~5.7 weeks)
+- Cash        : $2,475.44  (46.6% of equity)
+- Regime      : stressed
+- Realized P/L: +$294.18   Fees: $6.20
+- Total trades: 331 (~13/day)
+
+Quality metrics: Sharpe 1.83 | Sortino 4.34 | Max drawdown -6.98% |
+Profit factor 0.71 (overall < 1.0) | Win rate 48.4%
+
+----------------------------------------------------------------
+2. LAST 12 SESSIONS (daily table)
+----------------------------------------------------------------
+2026-11-24  +0.57%   5 trades
+2026-11-23  -6.98%  13 trades   <-- worst day = max drawdown
+2026-11-20  +1.13%   4 trades
+2026-11-19  +7.93%   9 trades
+2026-11-18  -2.02%   8 trades
+2026-11-17 +15.14%   6 trades   <-- best day
+2026-11-16  -2.99%  13 trades
+2026-11-13  +0.30%   7 trades
+2026-11-12  -0.34%   7 trades
+2026-11-11  -1.63%  14 trades
+2026-11-10  -1.53%   8 trades
+2026-11-09  +0.08%   7 trades
+
+Daily variance is very high (swings of -7% to +15%). SPY was down ~5% over
+the recent window while the account outperformed it most days.
+
+----------------------------------------------------------------
+3. SLEEVE PERFORMANCE (trades table, lifetime)
+----------------------------------------------------------------
+Sleeve   Trades   Net P/L   Win rate   Profit factor
+income     71   +$336.80    35.3%       1.28   (options - carries account)
+day       234   -$26.38     48.7%       0.76   (churn, slightly negative)
+core        7   -$19.96     n/a         n/a
+hedge      19    +$3.72     n/a         n/a
+
+Options team: week +$667.84 (PF 1.82), yesterday -$397.64.
+Day team: history -$26.38, week -$1.17.
+
+----------------------------------------------------------------
+4. POSITIONING (holdings table)
+----------------------------------------------------------------
+Cash   46.6% | SH (hedge) 24.8% | F (income) 22.5% | SCHD (core) 6.9%
+Heavily defensive tilt while regime = "stressed": upside is capped.
+
+----------------------------------------------------------------
+5. OPEN OPTIONS
+----------------------------------------------------------------
+BB   cash_secured_put  1 contract  credit $0.12  open P/L +$2.00
+SNAP cash_secured_put  1 contract  credit $0.11  open P/L +$3.00
+F    covered_call      1 contract  credit $0.08  open P/L -$15.00
+
+----------------------------------------------------------------
+6. COMPARISON ACCOUNTS (isolated day-strategy paper accounts)
+----------------------------------------------------------------
+multi  : $4,994.78  -$5.22  8 closes, 3 wins, PF 0.13
+single : $4,993.45  -$6.55  4 closes, 2 wins, PF 0.26
+Both underperform the main desk's day sleeve - do NOT promote.
+
+----------------------------------------------------------------
+7. QUANT GATE (latest day-team candidates)
+----------------------------------------------------------------
+META -0.18 | MSFT -0.17 | TSLA -0.15 | NVDA -0.21 | AMD +0.14 |
+AAPL -0.44 (vetoed)
+Gate is selective; only AMD passed - consistent with weak day-team edge.
+
+----------------------------------------------------------------
+8. AUTOMATED IMPROVEMENT LOOP STATUS
+----------------------------------------------------------------
+state/improvement_log.jsonl does NOT exist: improve.py (walk-forward ridge
+regression + bounded parameter sweep with out-of-sample promotion guards)
+has never run on this deployment. This is the sanctioned safe path for
+future automated updates.
+
+================================================================
+RECOMMENDED UPDATES (priority order)
+================================================================
+
+R1. Cap concentrated option-spread risk
+   Finding : Nov 23 -6.98% day was driven by three option spreads losing
+             the same day (TSLA -$127.08, SPY -$120.08, AAPL -$135.24;
+             total -$382.40 ~= 7% of equity in one day).
+   Change  : Add a risk guard in the options sub-manager: stop opening new
+             option positions if the income sleeve's day-loss exceeds a
+             threshold (e.g. 1.5% of equity); review strike/DTW selection
+             when selling puts into falling markets.
+   Impact  : Bounds worst-case days without killing net income (+$337).
+   Risk    : Slightly lower premium income.
+   Files   : options_agents.py, paper_options.py (risk guard).
+
+R2. Day team: reduce churn, require quant-gate pass, hold budgets
+   Finding : 234 day trades for -$26.38 net (PF 0.76, win rate 48.7%);
+             comparison multi/single strategies are worse (PF 0.13/0.26).
+   Change  : Keep current day strategy set; require quant-gate pass before
+             entry; do NOT promote multi/single comparison strategies;
+             consider reducing day budget multiplier (currently 0.90) until
+             PF > 1.0 over 20+ closed trades.
+   Impact  : Fewer low-edge trades, lower churn/fees.
+   Files   : day_agents.py, day_strategy.py, quant_gate.py, desk.py.
+
+R3. Activate the built-in improvement loop
+   Finding : improve.py exists (walk-forward ridge + bounded parameter
+             sweep, out-of-sample promotion guards, audit log) but has
+             never run (improvement_log.jsonl missing).
+   Change  : Schedule regular offline improve.py runs and review
+             state/improvement_log.jsonl each Friday. This is the future
+             path to automated updates: only out-of-sample-validated,
+             bounded parameter moves get promoted.
+   Impact  : Disciplined tuning, no overfitting, auditable.
+   Files   : agentic_trader/improve.py, run_local_improvement_agent.py.
+
+R4. Regime / hedge policy review ("stressed" + 24.8% SH + 46.6% cash)
+   Finding : Desk sits in stressed regime with large hedge while the
+             account beats SPY on most recent sessions.
+   Change  : Review regime entry/exit thresholds in desk.py; add a rule to
+             scale the hedge down when equity is above its 20-day MA and
+             excess vs SPY is positive; review cash deployment (47% idle).
+   Impact  : More capital deployed in favorable regimes, defensive by design.
+   Files   : desk.py, factor_tilt.py, strategies/etf_core.py.
+
+R5. Reconcile benchmark numbers
+   Finding : benchmark table account_pct (7.844% on 11-24) differs from the
+             equity table's total return (+6.185%) - baseline semantics need
+             verification so dashboard and review agree.
+   Change  : Check the baseline logic in grafana_export.py / historian.py.
+   Impact  : Trustworthy weekly numbers.
+
+NOT RECOMMENDED (checked and rejected)
+- Promote multi/single day strategies (PF 0.13 / 0.26) - rejected.
+- Increase option position sizes to speed income - rejected (see R1).
+
+NEXT STEPS (per plan)
+- Once reviews stabilize, convert approved recommendations into an
+  automated update job that applies changes through improve.py's promotion
+  guards - still paper-only, no live Robinhood orders, no naked options.
