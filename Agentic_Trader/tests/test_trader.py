@@ -89,6 +89,90 @@ def test_robinhood_client_only_calls_market_data():
             RobinhoodMCP(allow={tool}).call(tool)
 
 
+def test_robinhood_retries_rejected_market_data_token_once(monkeypatch):
+    from agentic_trader.robinhood import mcp_client
+
+    calls = []
+    refreshes = []
+
+    def token(rejected=None):
+        refreshes.append(rejected)
+        return "new" if rejected else "old"
+
+    def post(url, json, headers, timeout):
+        calls.append(headers["Authorization"])
+        status = 401 if len(calls) == 1 else 200
+        response = type("Response", (), {})()
+        response.status_code, response.text, response.headers = status, '{"result": {}}', {}
+        response.json = lambda: {"result": {}}
+        return response
+
+    monkeypatch.setattr(mcp_client.oauth, "access_token", token)
+    monkeypatch.setattr(mcp_client.requests, "post", post)
+    client = mcp_client.RobinhoodMCP(allow={"get_equity_quotes"})
+    assert client.call("get_equity_quotes", {"symbols": ["SPY"]}) == {}
+    assert calls == ["Bearer old", "Bearer new"]
+    assert refreshes == [None, "old"]
+
+
+def test_robinhood_does_not_retry_rejected_account_orders(monkeypatch):
+    from agentic_trader.robinhood import mcp_client
+
+    calls = []
+    monkeypatch.setattr(mcp_client.oauth, "access_token", lambda: "old")
+
+    def post(url, json, headers, timeout):
+        calls.append(json["method"])
+        return type("Response", (), {"status_code": 401, "text": "revoked"})()
+
+    monkeypatch.setattr(mcp_client.requests, "post", post)
+    with pytest.raises(RuntimeError, match="401"):
+        mcp_client.RobinhoodMCP().call_account("place_equity_order", {})
+    assert calls == ["tools/call"]
+
+
+def test_robinhood_rejected_token_refresh_uses_lock_and_reuses_new_token(monkeypatch, tmp_path):
+    from agentic_trader.robinhood import oauth
+
+    monkeypatch.setattr(oauth, "ENV_FILE", tmp_path / ".env")
+    monkeypatch.setattr(oauth, "load_env_files", lambda: None)
+    monkeypatch.setattr(oauth, "_reload_tokens", lambda: None)
+    monkeypatch.setattr(oauth, "_fresh", lambda: "old")
+    monkeypatch.setenv("ROBINHOOD_REFRESH_TOKEN", "refresh")
+    monkeypatch.setenv("ROBINHOOD_CLIENT_ID", "client")
+    monkeypatch.setattr(oauth, "metadata", lambda: {})
+    refreshes = []
+    monkeypatch.setattr(oauth, "_token_request",
+                        lambda meta, data: refreshes.append(data["grant_type"]) or {"access_token": "new"})
+
+    assert oauth.access_token(rejected="old") == "new"
+    assert refreshes == ["refresh_token"]
+    monkeypatch.setattr(oauth, "_fresh", lambda: "new")
+    assert oauth.access_token(rejected="old") == "new"
+    assert refreshes == ["refresh_token"]
+
+
+def test_robinhood_logs_when_using_stale_market_data(monkeypatch, capsys):
+    from agentic_trader.robinhood import data
+
+    class Cache:
+        def build_cache_key(self, args):
+            return "key"
+
+        def get_cached_data(self, namespace, key):
+            return {"results": []} if namespace == "robinhood_stale" else None
+
+    monkeypatch.setattr(data, "_storage", lambda: Cache())
+    d = data.RobinhoodData()
+
+    def failed_fetch(tool, args):
+        raise RuntimeError("market data unavailable")
+
+    monkeypatch.setattr(d, "_fetch", failed_fetch)
+    assert d._call("get_equity_quotes", {"symbols": ["SPY"]}, 5) == {"results": []}
+    assert "using stale market data" in capsys.readouterr().out
+
+
 class FakeResearch:
     @staticmethod
     def snapshot(symbols, earnings_days=14):

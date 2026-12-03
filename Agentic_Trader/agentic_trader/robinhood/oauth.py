@@ -135,20 +135,21 @@ def _fresh() -> str | None:
     return tok if tok and time.time() < exp else None
 
 
-def access_token() -> str:
+def access_token(rejected: str | None = None) -> str:
     """Return a valid access token, refreshing under a file lock so concurrent processes
-    (Discord bot, Telegram bot, trader) never race on a rotating refresh token."""
+    (Discord bot, Telegram bot, trader) never race on a rotating refresh token. A rejected
+    token is refreshed even when its local expiry time has not yet passed."""
     import fcntl
 
     load_env_files()
     _reload_tokens()
-    if tok := _fresh():
+    if (tok := _fresh()) and tok != rejected:
         return tok
     lock_path = ENV_FILE.with_name(".rh_token.lock")
     with open(lock_path, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         _reload_tokens()
-        if tok := _fresh():
+        if (tok := _fresh()) and tok != rejected:
             return tok
         refresh, cid = os.getenv("ROBINHOOD_REFRESH_TOKEN"), os.getenv("ROBINHOOD_CLIENT_ID")
         if not (refresh and cid):

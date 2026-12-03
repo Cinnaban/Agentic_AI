@@ -42,11 +42,15 @@ class RobinhoodMCP:
         if not notify:
             self._id += 1
             body["id"] = self._id
-        headers = {"Authorization": f"Bearer {oauth.access_token()}", "Content-Type": "application/json",
+        token = oauth.access_token()
+        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json",
                    "Accept": "application/json, text/event-stream"}
         if self.session_id:
             headers["Mcp-Session-Id"] = self.session_id
         r = requests.post(self.url, json=body, headers=headers, timeout=30)
+        if r.status_code == 401 and (method != "tools/call" or (params or {}).get("name") in SAFE_TOOLS):
+            headers["Authorization"] = f"Bearer {oauth.access_token(rejected=token)}"
+            r = requests.post(self.url, json=body, headers=headers, timeout=30)
         if r.status_code >= 300:
             raise RuntimeError(f"MCP {method} -> {r.status_code}: {r.text[:300]}")
         r.encoding = "utf-8"

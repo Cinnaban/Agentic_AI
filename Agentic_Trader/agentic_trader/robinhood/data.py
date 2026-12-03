@@ -78,7 +78,7 @@ class RobinhoodData:
                     pass
             try:
                 data = self._fetch(tool, args)
-            except Exception:
+            except Exception as exc:
                 stale = None
                 if disk:
                     try:
@@ -87,6 +87,7 @@ class RobinhoodData:
                         pass
                 if stale is None:
                     raise
+                print(f"[robinhood] {tool} unavailable ({type(exc).__name__}); using stale market data", flush=True)
                 return stale
             self._cache[key] = (time.time(), data)
             if disk:

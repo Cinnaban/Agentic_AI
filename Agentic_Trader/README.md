@@ -71,6 +71,7 @@ Uses the same `DISCORD_BOT_TOKEN` as the root project (the bot needs Send Messag
 - The paper trader skips new day entries for symbols reporting earnings today and adds analyst consensus to the daily summary.
 - Market data is cached through the root `shared_storage` (`robinhood_market` short TTL, `robinhood_stale` 24h last-known-good fallback). The root bots reuse it (`data/providers/live/robinhood_backend.py`) for live-market answers.
 - Keep trade approvals ON and options/margin OFF on the Robinhood MCP account; the OAuth token can technically do more than our client allows.
+- If Robinhood rejects a market-data token, the client refreshes it under the shared token lock and retries once. If live data is unavailable, the log reports when cached stale data is used; stale quotes do not keep the paper market session open.
 - `rh-quant` pushes live-quote metrics to the Gaming PC `/compute` worker (root `GAMING_PC_*` config) when `/health` is online; local compute is always returned. On macOS the Python used needs Local Network permission.
 
 ## Safety
