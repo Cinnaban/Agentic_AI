@@ -78,7 +78,8 @@ class MessageRouter:
 
         if source not in {
             "telegram",
-            "discord"
+            "discord",
+            "hermes-agent"
         }:
 
             return False

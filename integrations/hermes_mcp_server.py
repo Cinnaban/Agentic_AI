@@ -65,6 +65,8 @@ def research_parts(question, source="hermes-agent"):
 
     router = _get_router()
     result = router.route(router.normalize_message(source=source, text=question))
+    if result.get("status") == "failed":
+        raise RuntimeError(result.get("error") or "Research request failed")
     text = ResponseFormatter().format(result)
     return text, [a["path"] for a in ResponseFormatter.get_attachments(result)]
 

@@ -678,6 +678,7 @@ The Hermes Agent gateway (`ai.hermes.gateway`, installed under `~/.hermes`) is t
 - A gateway plugin (`~/.hermes/plugins/agentic-front-door`) sends Discord questions-channel messages (and threads under it) and authorized Telegram messages straight to the pipeline through `integrations/hermes_mcp_server.py --ask`, with no LLM relay, so tables and numbers stay exact. At most two questions run at once, and a timed-out run is killed.
 - Telegram `/portfolio`, `/positions`, `/review`, `/paper`, `/buy`, `/sell`, `/confirm`, `/myid` and `/help_rh` run deterministically through `--cmd`, restricted to `TELEGRAM_ROBINHOOD_USER_IDS` and `TELEGRAM_ROBINHOOD_CHAT_IDS`. They never reach the model, and the trader stays paper-only.
 - Other chats go to the Hermes agent (local Ollama `qwen3-8b-64k`), which also exposes the `research_question` and `paper_trader_status` MCP tools.
+- The MCP research tool routes requests with the `hermes-agent` source; pipeline failures are returned as MCP errors. After changing the bridge or router, use `/reload-mcp` in Hermes to reconnect the running server.
 
 For multi-company comparisons, research responses are limited to 768 generated
 tokens per company and requested in a concise format. Research, risk and
