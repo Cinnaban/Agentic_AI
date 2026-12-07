@@ -1,0 +1,193 @@
+{
+  "job_id": "d663d04a-973d-4b98-b0fc-5885c972fb74",
+  "status": "completed",
+  "created_at": "2026-12-04T14:40:16.200278",
+  "updated_at": "2026-12-04T14:49:54.646730",
+  "data": {
+    "message": "What's the likelihood of the SPY bearish in the next 2 weeks with Treasury yields, job employment numbers and other external reports coming out",
+    "source": "hermes-agent",
+    "companies": [
+      {
+        "name": "SPY",
+        "ticker": "SPY",
+        "entity_type": "etf",
+        "ticker_source": null,
+        "instrument_classification": {
+          "classification_status": "resolved",
+          "classification_source": "Yahoo Finance fund quote type"
+        },
+        "etf_context": {
+          "source": "Yahoo Finance",
+          "retrieved_at": "2026-12-04T22:40:16.197671+00:00",
+          "quote_type": null,
+          "fund_overview": {
+            "categoryName": "Large Blend",
+            "family": "State Street Investment Management",
+            "legalType": "Exchange Traded Fund"
+          },
+          "fund_operations": [
+            {
+              "key": "Annual Report Expense Ratio",
+              "SPY": 0.000945,
+              "Category Average": 0.0072176997
+            },
+            {
+              "key": "Annual Holdings Turnover",
+              "SPY": 0.03,
+              "Category Average": 0.9461
+            },
+            {
+              "key": "Total Net Assets",
+              "SPY": 473226.38,
+              "Category Average": 473226.38
+            }
+          ],
+          "asset_classes": {
+            "cashPosition": 0.0013,
+            "stockPosition": 0.9987,
+            "bondPosition": 0.0,
+            "preferredPosition": 0.0,
+            "convertiblePosition": 0.0,
+            "otherPosition": 0.0
+          },
+          "top_holdings": [
+            {
+              "key": "AAPL",
+              "Name": "Apple Inc",
+              "Holding Percent": 0.0815136
+            },
+            {
+              "key": "NVDA",
+              "Name": "NVIDIA Corp",
+              "Holding Percent": 0.0582469
+            },
+            {
+              "key": "MSFT",
+              "Name": "Microsoft Corp",
+              "Holding Percent": 0.0570794
+            },
+            {
+              "key": "AMZN",
+              "Name": "Amazon.com Inc",
+              "Holding Percent": 0.040069498
+            },
+            {
+              "key": "GOOGL",
+              "Name": "Alphabet Inc Class A",
+              "Holding Percent": 0.0273293
+            },
+            {
+              "key": "AVGO",
+              "Name": "Broadcom Inc",
+              "Holding Percent": 0.0243452
+            },
+            {
+              "key": "META",
+              "Name": "Meta Platforms Inc Class A",
+              "Holding Percent": 0.0220411
+            },
+            {
+              "key": "GOOG",
+              "Name": "Alphabet Inc Class C",
+              "Holding Percent": 0.0218834
+            },
+            {
+              "key": "TSLA",
+              "Name": "Tesla Inc",
+              "Holding Percent": 0.0183976
+            },
+            {
+              "key": "LLY",
+              "Name": "Eli Lilly and Co",
+              "Holding Percent": 0.0176034
+            }
+          ],
+          "sector_weightings": {
+            "realestate": 0.0187,
+            "consumer_cyclical": 0.0995,
+            "basic_materials": 0.0162,
+            "consumer_defensive": 0.0513,
+            "technology": 0.35790002,
+            "communication_services": 0.0921,
+            "financial_services": 0.1245,
+            "utilities": 0.0215,
+            "industrials": 0.0779,
+            "energy": 0.0356,
+            "healthcare": 0.1047
+          },
+          "equity_holdings": [
+            {
+              "key": "Price/Earnings",
+              "SPY": 0.04498,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Book",
+              "SPY": 0.2045,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Sales",
+              "SPY": 0.29483,
+              "Category Average": null
+            },
+            {
+              "key": "Price/Cashflow",
+              "SPY": 0.06405,
+              "Category Average": null
+            },
+            {
+              "key": "Median Market Cap",
+              "SPY": null,
+              "Category Average": null
+            },
+            {
+              "key": "3 Year Earnings Growth",
+              "SPY": null,
+              "Category Average": null
+            }
+          ],
+          "bond_holdings": [
+            {
+              "key": "Duration",
+              "SPY": null,
+              "Category Average": null
+            },
+            {
+              "key": "Maturity",
+              "SPY": null,
+              "Category Average": null
+            },
+            {
+              "key": "Credit Quality",
+              "SPY": null,
+              "Category Average": null
+            }
+          ],
+          "bond_ratings": {
+            "us_government": 0.0
+          },
+          "status": "available"
+        }
+      }
+    ],
+    "required_agents": {
+      "research": true,
+      "sentiment": true,
+      "quant": true,
+      "risk": true
+    },
+    "quality_review": {
+      "approved": false,
+      "issues": [
+        "Signal Reconciliation claims 'aligned' with no conflicts despite material contradictions in Risk agent data (e.g., 'Bullish' vs 'Avoid', 'Fair Value' vs 'Strong Bullish').",
+        "Risk agent acknowledges a contradiction ('appears contradictory... but is aligned') that is not documented in the authoritative Signal Reconciliation output.",
+        "Deterministic Reconciliation Validation is inconsistent: it reports 'consistent: true' while the underlying agent data shows clear unrecorded conflicts between Risk and Signal Reconciliation.",
+        "Research agent returned no usable output",
+        "Failed agents: challenger"
+      ],
+      "confidence": 65
+    },
+    "final_status": "completed"
+  }
+}
