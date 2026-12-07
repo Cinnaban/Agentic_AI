@@ -45,6 +45,8 @@ Validated or implemented capabilities include:
 
 [`Agentic_Trader/`](Agentic_Trader/README.md) is a paper-only trading desk that runs alongside the analysis bot. An orchestrator allocates a simulated $5,000 account across a growth team (ETFs, factor tilt, hedge), a day-trading team (ORB, pullback, momentum, reversion) and an options team (defined-risk puts, credit spreads, covered calls; never naked). Allocations are reviewed weekly by each team's return on its budget. A quant gate scores trades before entry, summaries go to Discord, and a local Grafana dashboard tracks results against the S&P 500. It reads live Robinhood market data through a read-only MCP allow-list and never places real orders.
 
+The Hermes MCP server's `--sources` mode exposes only read-only market and reference tools: Robinhood market data, yfinance, Steam game search/news, and English Wikipedia search. It does not expose account, portfolio, or order tools. Market results include retrieval times and available quote timestamps; Yahoo data may be delayed, and source failures are reported independently. Robinhood requests bypass the paper trader's stale fallback. Steam news can include community or external feeds, and Wikipedia edit dates do not date every fact.
+
 ## High-Level Architecture
 
 ```text

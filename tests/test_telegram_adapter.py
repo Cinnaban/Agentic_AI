@@ -1,5 +1,8 @@
 import sys
+import asyncio
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 
 
 ROOT_DIR = (
@@ -99,3 +102,21 @@ print(
 )
 
 print("=" * 60)
+
+
+def test_telegram_handler_reports_processing_exception():
+    from integrations.messaging.telegram_bot import TelegramBot
+
+    bot = object.__new__(TelegramBot)
+    bot.adapter = MagicMock()
+    bot.adapter.route.side_effect = RuntimeError("processing failed")
+    bot.formatter = MagicMock()
+    status = SimpleNamespace(edit_text=AsyncMock())
+    message = SimpleNamespace(text="question", message_id=1, reply_text=AsyncMock(return_value=status))
+    update = SimpleNamespace(effective_message=message, effective_user=SimpleNamespace(id=1),
+                             effective_chat=SimpleNamespace(id=2))
+    context = SimpleNamespace(bot=SimpleNamespace(send_chat_action=AsyncMock()))
+
+    asyncio.run(bot.handle_message(update, context))
+
+    status.edit_text.assert_awaited_once_with("❌ I couldn't complete that request.")

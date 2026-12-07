@@ -539,12 +539,15 @@ class StorageManager:
                 if not path.is_file():
                     continue
                 if path.suffix == ".tmp":
-                    if self.is_older_than(
-                        path,
-                        Config.TEMP_RETENTION_DAYS
-                    ):
-                        path.unlink()
-                        deleted += 1
+                    try:
+                        if self.is_older_than(
+                            path,
+                            Config.TEMP_RETENTION_DAYS
+                        ):
+                            path.unlink()
+                            deleted += 1
+                    except FileNotFoundError:
+                        logging.debug("Cache file removed by another process: %s", path.name)
                     continue
                 if path.suffix != ".json":
                     continue
@@ -565,6 +568,9 @@ class StorageManager:
                         created_at = created_at.replace(
                             tzinfo=timezone.utc
                         )
+                except FileNotFoundError:
+                    logging.debug("Cache file removed by another process: %s", path.name)
+                    continue
                 except (OSError, ValueError, KeyError, TypeError) as error:
                     logging.warning(
                         "Removing unreadable cache record %s: %s",
@@ -581,6 +587,9 @@ class StorageManager:
                     expires_at <= now
                     or created_at + max_age <= now
                 ):
-                    path.unlink()
-                    deleted += 1
+                    try:
+                        path.unlink()
+                        deleted += 1
+                    except FileNotFoundError:
+                        logging.debug("Cache file removed by another process: %s", path.name)
         return {"deleted": deleted}

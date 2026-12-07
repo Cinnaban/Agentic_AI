@@ -100,7 +100,7 @@ def _reply(msg_id, result=None, error=None):
     PROTO_OUT.flush()
 
 
-def handle(message):
+def handle(message, tools=None, tool_handler=None):
     method = message.get("method")
     msg_id = message.get("id")
     if msg_id is None:
@@ -112,11 +112,13 @@ def handle(message):
             "serverInfo": {"name": "agentic-research", "version": "1.0"},
         })
     elif method == "tools/list":
-        _reply(msg_id, {"tools": TOOLS})
+        _reply(msg_id, {"tools": TOOLS if tools is None else tools})
     elif method == "tools/call":
         params = message.get("params") or {}
         try:
-            text = call_tool(params.get("name"), params.get("arguments"))
+            text = (tool_handler or call_tool)(params.get("name"), params.get("arguments"))
+            if not isinstance(text, str):
+                text = json.dumps(text, ensure_ascii=False)
             _reply(msg_id, {"content": [{"type": "text", "text": text}], "isError": False})
         except Exception as exc:
             _reply(msg_id, {"content": [{"type": "text", "text": "Error: " + str(exc)}], "isError": True})
@@ -194,6 +196,9 @@ def _arm_watchdog(question=""):
 
 
 def main():
+    tools = tool_handler = None
+    if len(sys.argv) > 1 and sys.argv[1] == "--sources":
+        from integrations.hermes_data_sources import TOOLS as tools, call_tool as tool_handler
     if len(sys.argv) > 2 and sys.argv[1] == "--ask":
         _arm_watchdog(sys.argv[2])
     if len(sys.argv) > 3 and sys.argv[1] == "--cmd":
@@ -220,7 +225,7 @@ def main():
         line = line.strip()
         if line:
             try:
-                handle(json.loads(line))
+                handle(json.loads(line), tools=tools, tool_handler=tool_handler)
             except Exception as exc:
                 print("mcp error:", repr(exc), file=sys.stderr)
 

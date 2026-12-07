@@ -123,6 +123,7 @@ class TelegramBot:
             )
         )
         
+        status_message = None
         try:
             print(
                 "Routing Telegram message "
@@ -233,17 +234,17 @@ class TelegramBot:
                 )
             )
 
-            status_message = None
-
             try:
-
-                await status_message.edit_text(
-                    "❌ I couldn't complete that request."
-                )
-
-            except Exception:
-
-                pass
+                if status_message is not None:
+                    await status_message.edit_text(
+                        "❌ I couldn't complete that request."
+                    )
+                else:
+                    await message.reply_text(
+                        "❌ I couldn't complete that request."
+                    )
+            except Exception as notice_error:
+                print("TELEGRAM FAILURE NOTICE ERROR:", repr(notice_error), flush=True)
         finally:
             self.formatter.cleanup_attachments(
                 locals().get("result")
