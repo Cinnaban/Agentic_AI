@@ -47,6 +47,8 @@ Validated or implemented capabilities include:
 
 The Hermes MCP server's `--sources` mode exposes only read-only market and reference tools: Robinhood market data, yfinance, Steam game search/news, and English Wikipedia search. It does not expose account, portfolio, or order tools. Market results include retrieval times and available quote timestamps; Yahoo data may be delayed, and source failures are reported independently. Robinhood requests bypass the paper trader's stale fallback. Steam news can include community or external feeds, and Wikipedia edit dates do not date every fact.
 
+Its separate `--review` mode exposes `financial_research_review` for one public ticker. It runs the existing company/ETF research pipeline and returns its quality review, including whether the review used a heuristic fallback when reported. This can take many minutes, queries public providers, and writes local research job records; it exposes no account or order tools. The review assesses intermediate agent outputs, not the finished response or every factual claim. A missing, invalid, rejected, or heuristic review is not independent confirmation; verify claims against their original sources. Some pipeline routes do not perform this review, which is reported explicitly.
+
 ## High-Level Architecture
 
 ```text

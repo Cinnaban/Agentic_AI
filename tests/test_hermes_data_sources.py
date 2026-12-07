@@ -89,3 +89,19 @@ def test_sources_mcp_exposes_no_account_or_order_tools():
     names = {tool["name"] for tool in replies[0]["result"]["tools"]}
     assert names == {"market_data", "steam_games", "steam_news", "wikipedia_search"}
     assert replies[1]["result"]["isError"] is True
+
+
+def test_review_mcp_exposes_only_financial_review():
+    messages = [
+        {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+         "params": {"name": "paper_trader_status", "arguments": {}}},
+    ]
+    process = subprocess.run(
+        [sys.executable, str(ROOT / "integrations" / "hermes_mcp_server.py"), "--review"],
+        input="".join(json.dumps(message) + "\n" for message in messages),
+        capture_output=True, text=True, timeout=20, check=True,
+    )
+    replies = [json.loads(line) for line in process.stdout.splitlines()]
+    assert [tool["name"] for tool in replies[0]["result"]["tools"]] == ["financial_research_review"]
+    assert replies[1]["result"]["isError"] is True

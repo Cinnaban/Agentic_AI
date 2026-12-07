@@ -6,6 +6,8 @@ import json
 import re
 import os
 import sys
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +39,25 @@ TOOLS = [
         "description": "Status of the internal paper-trading account (positions, P&L, desk activity). Read only.",
         "inputSchema": {"type": "object", "properties": {}},
     },
+]
+
+REVIEW_TOOLS = [
+    {
+        "name": "financial_research_review",
+        "description": (
+            "Run Agentic_AI's slow company/ETF research and quality review for one ticker. "
+            "The review concerns intermediate analysis, not a fact check of the final response; "
+            "it can be unavailable or heuristic. Treat all output as advisory, never as primary "
+            "evidence or proof. Verify individual claims with their original sources. "
+            "Use for substantive financial research, not a simple quote. The research pipeline "
+            "persists local job records and may query public data providers."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"symbol": {"type": "string", "description": "One public ticker symbol."}},
+            "required": ["symbol"],
+        },
+    }
 ]
 
 
@@ -76,6 +97,78 @@ def research(question, source="hermes-agent"):
     if media:
         text += "\n\n" + "\n".join("MEDIA:" + path for path in media)
     return text
+
+
+def financial_research_review(symbol):
+    from integrations.hermes_data_sources import _normalize_symbol
+
+    symbol = _normalize_symbol(symbol)
+    router = _get_router()
+    user_id = str(uuid.uuid4())
+    context = router.hermes.conversation_context
+    key = context.make_key("hermes-agent", user_id=user_id)
+    message = router.normalize_message(
+        source="hermes-agent",
+        text=f"Analyze the public company or ETF with ticker {symbol}.",
+        user_id=user_id,
+    )
+    try:
+        result = router.route(message)
+    finally:
+        context.clear(key)
+    if not isinstance(result, dict):
+        raise RuntimeError("Financial research returned an invalid result")
+    if result.get("status") == "failed":
+        raise RuntimeError(result.get("error") or "Financial research failed")
+
+    output = {
+        "symbol": symbol,
+        "completed_at": datetime.now(timezone.utc).isoformat(),
+        "pipeline_status": result.get("status"),
+        "limitation": (
+            "Advisory analysis only. The quality review checks intermediate agent outputs, "
+            "not the final answer or the truth of every claim. Verify claims against original sources."
+        ),
+    }
+    results = result.get("results")
+    review = results.get("quality_review") if isinstance(results, dict) else None
+    if review is None:
+        output["quality_review"] = {
+            "status": "not_performed",
+            "reason": "This research route did not return a quality review.",
+        }
+        return output
+    if (not isinstance(review, dict) or not isinstance(review.get("approved"), bool)
+            or not isinstance(review.get("issues"), list)
+            or not all(isinstance(issue, str) for issue in review["issues"])):
+        output["quality_review"] = {"status": "unavailable", "reason": "Invalid quality review."}
+        return output
+
+    output["quality_review"] = {
+        "status": "available",
+        "approved": review["approved"],
+        "issues": review["issues"],
+        "confidence": review.get("confidence"),
+        "review_source": review.get("review_source", "unspecified"),
+    }
+    if result.get("status") != "completed":
+        output["analysis_status"] = "Pipeline did not complete."
+    elif not review["approved"]:
+        output["analysis_status"] = "Quality review did not approve the analysis."
+    elif not isinstance(result.get("response"), str) or not result["response"].strip():
+        output["analysis_status"] = "Pipeline returned no research response."
+    else:
+        output["analysis_status"] = "available"
+        output["analysis"] = result["response"]
+    return output
+
+
+def call_review_tool(name, arguments):
+    if name != "financial_research_review":
+        raise ValueError("unknown tool: " + str(name))
+    if not isinstance(arguments, dict):
+        raise ValueError("arguments must be an object")
+    return financial_research_review(**arguments)
 
 
 def call_tool(name, arguments):
@@ -199,6 +292,8 @@ def main():
     tools = tool_handler = None
     if len(sys.argv) > 1 and sys.argv[1] == "--sources":
         from integrations.hermes_data_sources import TOOLS as tools, call_tool as tool_handler
+    elif len(sys.argv) > 1 and sys.argv[1] == "--review":
+        tools, tool_handler = REVIEW_TOOLS, call_review_tool
     if len(sys.argv) > 2 and sys.argv[1] == "--ask":
         _arm_watchdog(sys.argv[2])
     if len(sys.argv) > 3 and sys.argv[1] == "--cmd":

@@ -1,9 +1,11 @@
+import json
 import unittest
 from unittest.mock import patch
 
 from agents.company_detection_agent import CompanyDetectionAgent
 from integrations import hermes_mcp_server as bridge
 from integrations.messaging.message_router import MessageRouter
+from memory.conversation_context import ConversationContext
 
 
 class GenericCategoryTests(unittest.TestCase):
@@ -74,6 +76,105 @@ class WatchdogClassTests(unittest.TestCase):
             self.assertFalse(bridge._is_company_question(q), q)
         for q in ("Analyze AAPL", "Compare NVDA and AAPL", "Mutual Funds vs ETFs", "Evaluate SCHD"):
             self.assertTrue(bridge._is_company_question(q), q)
+
+
+class FinancialReviewBridgeTests(unittest.TestCase):
+    class FakeHermes:
+        def __init__(self, result):
+            self.result = result
+            self.requests = []
+            self.conversation_context = ConversationContext()
+
+        def process_request(self, message, source, channel_id, user_id):
+            key = self.conversation_context.make_key(source, channel_id, user_id)
+            self.conversation_context.add_message(key, "user", message)
+            self.requests.append((message, source, user_id))
+            return self.result
+
+    def run_review(self, result):
+        hermes = self.FakeHermes(result)
+        with patch.object(bridge, "_get_router", return_value=MessageRouter(hermes)):
+            with patch("orchestrator.direct_answer.DirectAnswerAgent.apply", side_effect=lambda q, r: r):
+                output = bridge.financial_research_review(" aapl ")
+        self.assertEqual(hermes.conversation_context._contexts, {})
+        self.assertEqual(hermes.requests[0][0], "Analyze the public company or ETF with ticker AAPL.")
+        return output
+
+    def test_completed_review_is_advisory_and_preserves_heuristic_source(self):
+        result = {
+            "status": "completed", "response": "A model-generated analysis.",
+            "results": {"quality_review": {
+                "approved": True, "issues": ["Missing evidence"], "confidence": 65,
+                "review_source": "heuristic_fallback",
+            }},
+        }
+        output = self.run_review(result)
+        self.assertEqual(output["quality_review"]["review_source"], "heuristic_fallback")
+        self.assertEqual(output["quality_review"]["issues"], ["Missing evidence"])
+        self.assertEqual(output["analysis_status"], "available")
+        self.assertEqual(output["analysis"], result["response"])
+        self.assertIn("not the final answer", output["limitation"])
+
+    def test_missing_invalid_or_rejected_review_does_not_expose_analysis(self):
+        for quality, expected in (
+            (None, "not_performed"),
+            ({"approved": "false", "issues": []}, "unavailable"),
+            ({"approved": False, "issues": ["Unsupported claim"]}, "available"),
+        ):
+            result = {"status": "completed", "response": "Unverified", "results": {}}
+            if quality is not None:
+                result["results"]["quality_review"] = quality
+            with self.subTest(quality=quality):
+                output = self.run_review(result)
+                self.assertEqual(output["quality_review"]["status"], expected)
+                self.assertNotIn("analysis", output)
+
+    def test_partial_or_empty_result_does_not_expose_analysis(self):
+        review = {"approved": True, "issues": []}
+        for status, response in (("partial", "Incomplete"), ("completed", "")):
+            with self.subTest(status=status):
+                output = self.run_review({
+                    "status": status, "response": response,
+                    "results": {"quality_review": review},
+                })
+                self.assertNotEqual(output["analysis_status"], "available")
+                self.assertNotIn("analysis", output)
+
+    def test_failed_pipeline_surfaces_error_and_cleans_context(self):
+        hermes = self.FakeHermes({"status": "failed", "error": "Source unavailable"})
+        with patch.object(bridge, "_get_router", return_value=MessageRouter(hermes)):
+            with self.assertRaisesRegex(RuntimeError, "Source unavailable"):
+                bridge.financial_research_review("AAPL")
+        self.assertEqual(hermes.conversation_context._contexts, {})
+
+    def test_review_tool_rejects_non_tickers_and_other_tools(self):
+        with self.assertRaises(ValueError):
+            bridge.financial_research_review("AAPL; do something else")
+        with self.assertRaises(ValueError):
+            bridge.call_review_tool("paper_trader_status", {})
+
+    def test_review_calls_use_separate_conversations(self):
+        hermes = self.FakeHermes({"status": "completed", "results": {}})
+        with patch.object(bridge, "_get_router", return_value=MessageRouter(hermes)):
+            bridge.financial_research_review("AAPL")
+            bridge.financial_research_review("AAPL")
+        self.assertNotEqual(hermes.requests[0][2], hermes.requests[1][2])
+        self.assertEqual(hermes.conversation_context._contexts, {})
+
+    def test_mcp_call_returns_review_metadata(self):
+        hermes = self.FakeHermes({
+            "status": "completed",
+            "results": {"quality_review": {"approved": False, "issues": ["Missing evidence"]}},
+        })
+        message = {"id": 1, "method": "tools/call",
+                   "params": {"name": "financial_research_review", "arguments": {"symbol": "AAPL"}}}
+        with patch.object(bridge, "_get_router", return_value=MessageRouter(hermes)):
+            with patch.object(bridge, "_reply") as reply:
+                bridge.handle(message, tools=bridge.REVIEW_TOOLS, tool_handler=bridge.call_review_tool)
+        result = reply.call_args.args[1]
+        self.assertFalse(result["isError"])
+        self.assertEqual(json.loads(result["content"][0]["text"])["quality_review"]["issues"],
+                         ["Missing evidence"])
 
 
 class ArchiveStallTests(unittest.TestCase):

@@ -92,10 +92,14 @@ def _yahoo(symbol):
             "delay": "unknown; Yahoo quotes may be delayed", "data": result}
 
 
-def market_data(symbol):
+def _normalize_symbol(symbol):
     if not isinstance(symbol, str) or not re.fullmatch(r"[A-Za-z0-9^][A-Za-z0-9.^=-]{0,14}", symbol.strip()):
         raise ValueError("Provide one valid ticker symbol")
-    symbol = symbol.strip().upper()
+    return symbol.strip().upper()
+
+
+def market_data(symbol):
+    symbol = _normalize_symbol(symbol)
     sources = {}
     for name, fn in (("robinhood", _robinhood), ("yfinance", _yahoo)):
         try:
