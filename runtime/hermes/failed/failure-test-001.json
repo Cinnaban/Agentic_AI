@@ -1,8 +1,8 @@
 {
   "job_id": "failure-test-001",
   "status": "failed",
-  "created_at": "2026-10-15T13:27:23.601503",
-  "updated_at": "2026-10-15T13:27:23.601818",
+  "created_at": "2026-12-13T09:04:34.385130",
+  "updated_at": "2026-12-13T09:04:34.385411",
   "data": {
     "message": "Analyze Nvidia",
     "source": "test",

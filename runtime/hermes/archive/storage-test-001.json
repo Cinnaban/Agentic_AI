@@ -1,0 +1,22 @@
+{
+  "job_id": "storage-test-001",
+  "status": "archive",
+  "created_at": "2026-10-15T13:27:23.638109",
+  "updated_at": "2026-12-13T09:04:34.333217",
+  "data": {
+    "message": "Analyze Nvidia",
+    "source": "test",
+    "companies": [
+      {
+        "name": "NVIDIA",
+        "ticker": "NVDA"
+      }
+    ],
+    "required_agents": {
+      "research": true,
+      "sentiment": true,
+      "quant": true,
+      "risk": false
+    }
+  }
+}

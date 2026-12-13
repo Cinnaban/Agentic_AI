@@ -1,8 +1,8 @@
 {
   "job_id": "archive-test-001",
   "status": "archive",
-  "created_at": "2026-10-15T13:27:23.486809",
-  "updated_at": "2026-10-15T13:27:23.487283",
+  "created_at": "2026-12-13T09:04:34.286517",
+  "updated_at": "2026-12-13T09:04:34.288373",
   "data": {
     "message": "Analyze Nvidia",
     "source": "test"
