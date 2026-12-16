@@ -1,0 +1,127 @@
+================================================================
+FinApp Weekly Review - Agentic_Trader (bunnyhouse_mastercontrol)
+Review date : 2026-12-14 (Monday)
+Data as of  : 2026-12-14T13:39:40
+Scope       : ~/Agentic_AI/Agentic_Trader, Grafana dataset
+             (state/trader_history.db = 'Trader History' datasource),
+             paper trading state (state/paper_live.json), quant suite cache
+================================================================
+
+HARD CONSTRAINTS (apply to every recommendation)
+- Paper trading only. No live Robinhood orders. ROBINHOOD_LIVE_ORDERS=false
+  must remain enforced by tests.
+- No naked options. Every option structure must remain defined-risk.
+- This review only recommends changes. Nothing is modified by the review.
+
+----------------------------------------------------------------
+1. ACCOUNT SNAPSHOT (trader_history.db / paper_live.json)
+----------------------------------------------------------------
+- Equity      : $5,506.96  (+10.14% vs $5,000 start, account created 2026-10-15, ~8.6 weeks)
+- Cash        : $3,191.63  (58.0% of equity)
+- Regime      : elevated (VIX 24.7, SPY vol20 27.0%, SPY below MA50: True, hedge target 0.15000000000000002, day scale 0.6)
+- Realized P/L: +524.61   Fees: $9.09
+- Total trades: 402 (~10/day over 40 sessions)
+
+Quality metrics: Sharpe 1.05 | Sortino 2.03 | Max drawdown -15.26% |
+Profit factor 0.78 (overall < 1.0) | Win rate 50.0%
+
+----------------------------------------------------------------
+2. LAST 12 SESSIONS (daily + benchmark tables)
+----------------------------------------------------------------
+2026-12-14   +13.36%  SPY   -0.72%   13 trades   <-- best day
+2026-12-11    +0.70%  SPY   +0.25%    2 trades
+2026-12-10    +0.31%  SPY   -2.93%    0 trades
+2026-12-09    -3.79%  SPY   +0.05%   10 trades
+2026-12-08    -0.96%  SPY   +0.45%    9 trades
+2026-12-07    -0.17%  SPY   -0.95%   10 trades
+2026-12-04    +1.59%  SPY   -1.50%    2 trades
+2026-12-03    -0.47%  SPY   +0.04%    1 trades
+2026-12-02    -0.80%  SPY   -0.03%    4 trades
+2026-12-01    -0.01%  SPY   +0.84%    4 trades
+2026-11-30    -5.34%  SPY   +0.63%    6 trades   <-- worst day
+2026-11-27    -0.06%  SPY   +1.62%    5 trades
+
+4/12 green days; SPY -2.24% over the same window.
+
+----------------------------------------------------------------
+3. SLEEVE PERFORMANCE (trades table, lifetime + desk briefing)
+----------------------------------------------------------------
+income    111      +557.00      38.2     1.29   (carries the account)
+day       262       -25.12      49.6     0.78   (churn, negative)
+core        9       -18.21      60.0     0.42   (churn, negative)
+hedge      20       +10.93      50.0     3.65
+
+day team: yesterday -0.36 (1 closed, PF 0.00); favored: PULLBACK AAPL
+day team: week +0.84 (4 closed, PF 3.34); favored: PULLBACK AAPL
+growth team: yesterday +0.00 (0 closed, PF n/a)
+growth team: week +7.21 (1 closed, PF n/a)
+options team: yesterday +0.00 (0 closed, PF n/a); favored: META, F, long_options META, covered_calls F; avoid: AMD, MSFT, long_options AMD, long_options MSFT
+options team: week -197.52 (10 closed, PF 0.13); favored: META, F, long_options META, covered_calls F; avoid: AMD, MSFT, long_options AMD, long_options MSFT
+
+----------------------------------------------------------------
+4. POSITIONING (holdings table)
+----------------------------------------------------------------
+Cash 58.0% | F (income) 21.1% | SH (hedge) 14.2% | SCHD (core) 6.9%
+  F        1,161.00     -39.00  (21.1% of equity)
+  SH         780.05     +36.10  (14.2% of equity)
+  SCHD       378.28     -15.71  (6.9% of equity)
+
+----------------------------------------------------------------
+5. OPEN OPTIONS (options table - all defined-risk)
+----------------------------------------------------------------
+F      covered_call       1 contract(s)  strike 12.5  exp 2026-12-24  credit $0.05  open P/L +1.00
+Total collateral: $0 | Total max loss: $1,250
+
+----------------------------------------------------------------
+6. COMPARISON ACCOUNTS (isolated day-strategy paper accounts)
+----------------------------------------------------------------
+multi  : $4,996.02  -3.98  23 closes, 12 wins, PF 0.64  maxDD -0.10%  -> do NOT promote
+single : $5,002.49  +2.49  14 closes, 9 wins, PF 1.12  maxDD -0.19%  -> under observation
+
+----------------------------------------------------------------
+7. QUANT GATE (latest pre-trade scores, quant_suite.json)
+----------------------------------------------------------------
+day-team candidates (as of 2026-12-14T15:42): AAPL -0.14 (edge) | AMD +0.13 | META -0.19 | MSFT -0.19 | NVDA -0.03 | TSLA -0.18
+options candidates (as of 2026-12-14T15:12): AAL -0.12 | AAPL +0.06 | AMD +0.08 | BB +0.03 | CMCSA -0.10 | HBAN +0.11 | LCID -0.11 | META +0.05 (edge) | MSFT -0.04 | NIO -0.23 | NU -0.10 | NVDA +0.03 | PFE +0.08 | QQQ +0.17 | RIG +0.02 | RIVN +0.01 | SNAP +0.09 | SOFI +0.11 (edge) | SPY +0.29 (edge) | T -0.03 | TSLA +0.01 | VALE +0.10
+growth/core ETFs (as of 2026-12-14T14:36): QQQ +0.16 | SCHD +0.04 | VOO +0.21 | VXUS +0.26 (edge)
+
+----------------------------------------------------------------
+8. DESK & ALLOCATION (paper_live.json desk state)
+----------------------------------------------------------------
+stance: risk-off | day ret +13.40% | week ret +13.40%
+  mandate growth  : budget 51.4%  scale 1.0  allow_new True
+  mandate options : budget 43.6%  scale 1.0  allow_new False  (weekly goal reached (+13.40%): protecting gains)
+  mandate day     : budget 27.1%  scale 0.6  allow_new False  (weekly goal reached (+13.40%): protecting gains)
+alloc multipliers: growth 1.15 | options 0.87 | day 0.90   (as of 2026-12-11T09:38)
+options note: no new options: weekly goal reached (+13.40%): protecting gains
+day note: flattened for the close
+  note: weekly review: Growth agent +1.2% of budget -> 115% of base; Options agent -9.6% of budget -> 87% of base; Day agent +0.0% of budget -> 90% of base
+  note: elevated volatility: day sizing reduced to 60%
+  note: daily goal reached (+13.40%): banking, no new risk
+  note: weekly goal reached (+13.40%): protecting gains
+
+----------------------------------------------------------------
+9. AUTOMATED IMPROVEMENT LOOP STATUS (improve.py)
+----------------------------------------------------------------
+improvement_log.jsonl: 2 run(s) recorded
+  2026-11-27T06:59  IC -0.002  hit 0.436  promoted=False  params {'fast': 9, 'slow': 21, 'cross_lookback': 3, 'rsi_max': 72.0, 'rsi_exit': 85.0, 'atr_stop': 2.0, 'min_score': 0.0, 'use_model': True, 'hedge_trigger': -0.007, 'hedge_weight': 0.05} -> {'fast': 9, 'slow': 21, 'cross_lookback': 3, 'rsi_max': 72.0, 'rsi_exit': 85.0, 'atr_stop': 2.0, 'min_score': 0.0, 'use_model': True, 'hedge_trigger': -0.007, 'hedge_weight': 0.05}
+  2026-11-28T11:29  IC +0.070  hit 0.497  promoted=False  params {'fast': 9, 'slow': 21, 'cross_lookback': 3, 'rsi_max': 72.0, 'rsi_exit': 85.0, 'atr_stop': 2.0, 'min_score': 0.0, 'use_model': True, 'hedge_trigger': -0.007, 'hedge_weight': 0.05} -> {'fast': 7, 'slow': 18, 'cross_lookback': 3, 'rsi_max': 72.0, 'rsi_exit': 85.0, 'atr_stop': 2.0, 'min_score': 0.0, 'use_model': True, 'hedge_trigger': -0.007, 'hedge_weight': 0.05}
+
+----------------------------------------------------------------
+10. BENCHMARK RECONCILIATION (benchmark vs account tables)
+----------------------------------------------------------------
+benchmark panel (since first tracked day 2026-11-17): account +3.77% | SPY -4.40% | excess +8.17%  (as of 2026-12-14)
+account panel (since $5,000 start 2026-10-15): total return +10.14%
+gap: -6.36 pts - expected baseline difference, not a bug: the benchmark panel
+baselines at the first day with equity logs (equity was already off $5,000 by then),
+the account panel baselines at the account start. Label panels accordingly so
+dashboard and review agree on what each number means.
+
+================================================================
+RECOMMENDED UPDATES (priority order)
+================================================================
+## PENDING - the weekly review agent has not analyzed this snapshot yet.
+The finapp weekly review job (Hermes cron) fills this section with
+priority-ordered R1..Rn recommendations, cross-referencing the previous
+review's open items (NEW / CONTINUED / RESOLVED / REJECTED).
+

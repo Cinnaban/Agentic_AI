@@ -119,6 +119,25 @@ Compute runs on the Gaming PC if its worker answers (`python -m agentic_trader.q
 
 **Signal research** (`python -m agentic_trader.signal_research`) ranks 21 indicators and every pair by 5-day excess return versus SPY. The first 60% of the history ranks them; the last 40% (after a purge gap) confirms. "Confirmed" candidates get weight up to 1, "provisional" 0.25, everything else 0. The weights add a bonus (`PAPER_SIGNAL_RANK_WEIGHT`) to day and options candidate ordering and refresh weekly (`PAPER_SIGNAL_RANK=0` disables). Current result: no combination beat the single indicators on the holdout.
 
+## Offline SEC event research
+
+`event_research.py` collects individual-stock 8-K/8-K/A filing metadata from SEC EDGAR and completed, split-adjusted Robinhood bars. Set `SEC_USER_AGENT` to an identifying name and contact address. The SEC ticker mapping is current, not point-in-time; ETFs generally have no matching corporate 8-K filings. The market-data login must already work. Output files are created only if they do not already exist, under the ignored `state/` directory in this example:
+
+```bash
+# Capture bars first, then events, so the event snapshot covers the last bar.
+python -m agentic_trader.event_research collect-bars AAPL --interval 5minute --days 730 --output state/event_research/aapl_5min.json
+python -m agentic_trader.event_research collect-bars AAPL --interval day --days 730 --output state/event_research/aapl_day.json
+python -m agentic_trader.event_research collect-events AAPL --days 750 --output state/event_research/aapl_events.json
+python -m agentic_trader.event_research evaluate --events state/event_research/aapl_events.json --bars state/event_research/aapl_5min.json --output state/event_research/aapl_5min_report.json
+python -m agentic_trader.event_research evaluate --events state/event_research/aapl_events.json --bars state/event_research/aapl_day.json --output state/event_research/aapl_day_report.json
+```
+
+Intraday history is requested in 60-day pages. Interpolated bars are excluded; the collector reports their count and windows without actual bars, so the returned history may be much shorter than requested. Check the report's coverage before interpreting results.
+
+The experiment compares the existing price/volume ridge features with a ridge model that adds counts of 8-K filings and filings tagged item 2.02. Both use identical expanding, purged walk-forward folds and train-only scaling. Intraday predicts the next consecutive same-session five-minute log return; daily predicts the absolute next available daily log return as a realized-volatility proxy, **not** implied volatility, Greeks or option prices. Reports compare RMSE, MAE and rank IC on all out-of-sample observations and event windows; the run refuses insufficient data or fewer than five distinct events across training folds and two out of sample. Training folds expand, so their event count can overlap the out-of-sample count.
+
+Features use only filings accepted at least 24 hours earlier and on an earlier Eastern date. Daily features are measured no later than 9:30 ET on the bar's trading date. **SEC acceptance is not necessarily public dissemination or the original earnings announcement time**, and the delay is an assumption, not proof of point-in-time availability. Restatements, current ticker mapping, overlapping events/returns, data gaps, and split adjustments also limit historical inference. The sample thresholds do not establish statistical significance. Reports exclude spread, slippage and costs, and demonstrate neither trading profitability nor options performance. The research does not save a deployable model, alter trade decisions or automatically promote anything.
+
 ## News and earnings
 `market_signals.py`: Alpha Vantage `NEWS_SENTIMENT` (one batched call per group per 2h) and the fed funds rate. A name with at least 3 relevant articles averaging <= -0.25 is "bearish": no new day entry, put sale or ETF buy. It stays under the shared daily quota (10 calls reserved for the chat bots) and fails open. `PAPER_NEWS_SIGNAL=0` turns it off.
 
