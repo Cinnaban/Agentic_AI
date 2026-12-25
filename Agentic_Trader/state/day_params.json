@@ -1,6 +1,6 @@
 {
- "fast": 7,
- "slow": 18,
+ "fast": 9,
+ "slow": 21,
  "cross_lookback": 3,
  "rsi_max": 72.0,
  "rsi_exit": 85.0,

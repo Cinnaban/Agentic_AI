@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,82 @@ def test_market_data_reports_each_failure_and_rejects_bad_symbols(monkeypatch):
     assert result["sources"]["yfinance"]["price_as_of"] is None
     with pytest.raises(ValueError):
         sources.market_data("ABC; invalid")
+
+
+@pytest.mark.parametrize("symbol", ["ndx", "^NDX"])
+def test_ndx_uses_nasdaq_100_without_substituting_composite_or_etf(monkeypatch, symbol):
+    calls = []
+
+    def provider(ticker):
+        calls.append(ticker)
+        return {"data": {"symbol": ticker}}
+
+    monkeypatch.setattr(sources, "_robinhood", provider)
+    monkeypatch.setattr(sources, "_yahoo", provider)
+    result = sources.market_data(symbol)
+    assert result["symbol"] == "^NDX"
+    assert calls == ["^NDX", "^NDX"]
+    assert result["requested_symbol"] == symbol.upper()
+
+
+@pytest.mark.parametrize("quote_time,status,age", [
+    ("2026-12-23T18:15:00+00:00", "recent_timestamp", 900),
+    ("2026-12-22T18:30:00+00:00", "recent_timestamp", 86400),
+    ("2026-12-22T18:29:59+00:00", "older_than_24h", None),
+    ("2024-10-01T20:00:00+00:00", "older_than_24h", None),
+    ("2026-12-23T18:31:00+00:00", "future_timestamp", -60),
+    (None, "unknown", None),
+])
+def test_yahoo_discloses_quote_age_without_using_retrieval_time(monkeypatch, quote_time, status, age):
+    import yfinance
+
+    info = {"symbol": "^NDX", "quoteType": "INDEX", "regularMarketPrice": 27756.60,
+            "marketState": "REGULAR", "exchangeTimezoneName": "America/New_York",
+            "exchangeDataDelayedBy": 15}
+    if quote_time:
+        info["regularMarketTime"] = int(datetime.fromisoformat(quote_time).timestamp())
+
+    class Ticker:
+        def __init__(self, symbol):
+            assert symbol == "^NDX"
+
+        def get_info(self):
+            return info
+
+    monkeypatch.setattr(yfinance, "Ticker", Ticker)
+    monkeypatch.setattr(sources, "_now", lambda: "2026-12-23T18:30:00+00:00")
+    result = sources._yahoo("^NDX")
+    assert result["price_as_of"] == quote_time
+    assert result["quote_freshness"]["status"] == status
+    if status == "older_than_24h":
+        assert result["quote_freshness"]["age_seconds"] > 86400
+    else:
+        assert result["quote_freshness"]["age_seconds"] == age
+    assert result["data"]["marketState"] == "REGULAR"
+    assert result["data"]["exchangeDataDelayedBy"] == 15
+    assert "15 minutes" in result["delay"]
+    assert result["quote_freshness"]["warning"]
+
+
+def test_yahoo_rejects_a_different_instrument(monkeypatch):
+    import yfinance
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(yfinance, "Ticker", lambda symbol: SimpleNamespace(
+        get_info=lambda: {"symbol": "^IXIC", "regularMarketPrice": 20000}))
+    with pytest.raises(RuntimeError, match="requested instrument"):
+        sources._yahoo("^NDX")
+
+
+def test_robinhood_missing_quote_is_reported_not_presented_as_success(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "Agentic_Trader"))
+    from agentic_trader.robinhood import data, oauth
+
+    monkeypatch.setattr(oauth, "is_configured", lambda: True)
+    monkeypatch.setattr(data.RobinhoodData, "_fetch", lambda *args: {"results": []})
+    result = sources._robinhood("ABC")
+    assert "quote" in result["errors"]
+    assert result["quote_freshness"]["status"] == "unknown"
 
 
 def test_steam_news_newest_first_and_source_metadata(monkeypatch):
