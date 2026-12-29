@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from datetime import datetime, timedelta
 
-from . import day_strategy as ds
+from . import day_strategy as ds, strategy_review
 from .single_trade import evaluate as daily_eval
 from .factor_tilt import tilt as factor_tilt
 
@@ -116,12 +116,14 @@ class DayStrategyAgent:
         if not found:
             rep["note"] = "; ".join(f"{s}: {r}" for s, r in list(skipped.items())[:3]) or "no data"
             return
-        slice_room = ctx["slice"] - self.deployed(tr, quotes)
+        size = strategy_review.mult(tr.s, self.name)  # earned (or lost) in the weekly strategy review
+        slice_room = ctx["slice"] * size - self.deployed(tr, quotes)
         for score, sym, kind, why, m in found:
             if ctx["team_room"] <= 0 or slice_room <= 0:
                 break
             plan = ds.plan_trade(m, c, ctx["equity"], tr.free_cash(), ctx["scale"])
-            notional = min(plan["notional"] * m.get("quant_size", 1.0), slice_room, ctx["team_room"])
+            notional = min(plan["notional"] * m.get("quant_size", 1.0) * size, slice_room, ctx["team_room"],
+                           ctx["equity"] * c.max_position_pct, tr.free_cash())
             if notional < max(c.min_trade, 25):
                 rep["note"] = f"{sym} {kind} setup but slice room only ${max(notional, 0):.0f}"
                 continue

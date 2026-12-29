@@ -11,7 +11,8 @@ Per symbol:
   evaluation   Sharpe, Sortino, Max Drawdown and Profit Factor of the out-of-sample signal strategy
 
 A weak edge is expected and fine: ~53% hit rate or a small positive IC is useful when sizing and risk management
-are right, so the verdict never demands a high hit rate. It scales confidence and position size instead.
+are right, so the verdict never demands a high hit rate. It scales confidence and position size instead. A model
+with no out-of-sample edge at all gets zero weight.
 """
 from __future__ import annotations
 
@@ -305,7 +306,7 @@ def verdict(m, c, r):
     edge = bool(ok and wf["ic"] > 0 and (wf["auc"] or 0.5) > 0.5 and wf["hit_rate"] > 0.5)
     quality = 0.0
     model_term = 0.0
-    if ok:
+    if edge:  # without an out-of-sample edge the model gets no say in score, veto or size
         quality = 0.5 * min(max(((wf["auc"] or 0.5) - 0.5) / 0.05, 0), 1) + 0.5 * min(max(wf["ic"] / 0.05, 0), 1)
         model_term = float(np.clip((wf["p_up"] - 0.5) / 0.1, -1, 1)) * (0.25 + 0.75 * quality)
     mode = m["mode"]

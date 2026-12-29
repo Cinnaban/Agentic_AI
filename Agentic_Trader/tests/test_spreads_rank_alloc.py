@@ -77,41 +77,47 @@ def test_rank_score_uses_only_confirmed_conditions(tmp_path):
     assert score in (0.0, 0.5) and (hit == ["Trend>SMA50"]) == (score == 0.5)
 
 
-def test_weekly_review_shifts_budget_within_bounds(tmp_path, monkeypatch):
+def _closed(strat, pnls, start):
+    return [{"ts": (start + timedelta(minutes=i)).isoformat(), "side": "option", "sym": "F", "sleeve": "income",
+             "strat": strat, "realized": float(p), "fee": 0, "qty": 1, "px": 1, "value": 1, "reason": "x"}
+            for i, p in enumerate(pnls)]
+
+
+def test_only_a_repeat_winner_is_rewarded(tmp_path, monkeypatch):
     tr = trader(tmp_path, Data(), monkeypatch)
     orch = tr.desk.orchestrator
     tr.s["day"]["open_equity"] = tr.s["week"]["open_equity"] = 5000
-    tr.s["trades"] += [
-        {"ts": (T - timedelta(days=1)).isoformat(), "side": "sell", "sym": "AAPL", "sleeve": "day", "realized": 40.0,
-         "fee": 0, "qty": 1, "px": 1, "value": 1, "reason": "x"},
-        {"ts": (T - timedelta(days=1)).isoformat(), "side": "sell", "sym": "SPY", "sleeve": "core", "realized": -30.0,
-         "fee": 0, "qty": 1, "px": 1, "value": 1, "reason": "x"},
-    ]
-    base = dict(orch.base)
-    plan = orch.plan({}, T, 5000, REG)
-    mult = tr.s["alloc"]["mult"]
-    assert mult["day"] > 1.0 and mult["growth"] < 1.0 and mult["options"] == 1.0  # options had no activity
-    assert plan.mandates["day"].budget_pct == pytest.approx(min(0.40, base["day"] * mult["day"]))
-    assert any("weekly review" in n for n in plan.notes)
-    orch.plan({}, T + timedelta(days=1), 5000, REG)  # reviewed once a week, not every cycle
-    assert tr.s["alloc"]["mult"]["day"] == mult["day"]
-    for _ in range(30):  # repeated weeks can never leave the floor/ceiling band
-        tr.s["alloc"]["ts"] = (T - timedelta(days=8)).isoformat()
-        orch.plan({}, T, 5000, REG)
-    assert 0.1 <= tr.s["alloc"]["mult"]["growth"] and tr.s["alloc"]["mult"]["day"] <= 1.5
-    assert orch.budgets()["day"] <= 0.40
+    week = timedelta(days=7)
+
+    def batch(t):
+        tr.s["trades"] += _closed("long_options", [30] * 5 + [-10] * 3, t - timedelta(days=1))
+        tr.s["trades"] += _closed("yield_puts", [5] * 3 + [-20] * 5, t - timedelta(days=1))
+        tr.s["trades"] += _closed("vrp_puts", [50] * 7, t - timedelta(days=1))  # too few to grade
+        plan = orch.plan({}, t, 5000, REG)
+        return plan, {k: v["mult"] for k, v in tr.s["alloc"]["strategies"].items()}
+
+    _, m = batch(T)
+    assert m["long_options"] == 1.0 and m["yield_puts"] == 0.8 and m["vrp_puts"] == 1.0  # one win is not yet a streak
+    plan, m = batch(T + week)
+    assert m["long_options"] == 1.2 and m["yield_puts"] == 0.64
+    assert any("weekly strategy review" in n for n in plan.notes)
+    assert plan.mandates["options"].budget_pct == pytest.approx(orch.base["options"] * (1.2 + 0.64 + 4) / 6)
+    orch.plan({}, T + 2 * week, 5000, REG)  # no new trades: the old ones are not counted again
+    assert tr.s["alloc"]["strategies"]["long_options"]["mult"] == 1.2
+    for i in range(3, 12):
+        _, m = batch(T + i * week)
+    assert m["long_options"] == 1.5 and m["yield_puts"] == 0.25
 
 
-def test_team_that_loses_its_budget_gets_a_smaller_allocation(tmp_path, monkeypatch):
+def test_open_loss_blocks_a_reward_and_old_state_converts_at_once(tmp_path, monkeypatch):
     tr = trader(tmp_path, Data(), monkeypatch)
-    orch = tr.desk.orchestrator
     tr.s["day"]["open_equity"] = tr.s["week"]["open_equity"] = 5000
-    budget = 5000 * orch.base["options"]
-    tr.s["trades"].append({"ts": (T - timedelta(days=1)).isoformat(), "side": "option", "sym": "F", "sleeve": "income",
-                           "strat": "yield_puts", "realized": -budget, "fee": 0, "qty": 1, "px": 1, "value": 1,
-                           "reason": "x"})
-    orch.plan({}, T, 5000, REG)
-    assert tr.s["alloc"]["mult"]["options"] == pytest.approx(0.5)  # lost 100% of budget: cut by MAX_CUT
+    tr.s["alloc"] = {"mult": {"growth": 1.1, "options": 0.75, "day": 0.9}, "ts": T.isoformat(), "history": []}
+    tr.s["trades"] += _closed("yield_puts", [5] * 8, T - timedelta(days=1))
+    tr.s["options"] = [{"strat": "yield_puts", "type": "put", "strike": 9.0, "credit": 0.2, "mark": 1.2, "qty": 1}]
+    tr.desk.orchestrator.weekly_review({}, T, 5000)
+    assert tr.s["alloc"]["strategies"]["yield_puts"]["mult"] == 0.8  # $40 closed, $100 open loss
+    assert tr.s["alloc"]["mult"]["growth"] == 1.0 and tr.s["alloc"]["mult"]["day"] == 1.0
 
 
 def test_structure_strategies_fire_only_on_their_setup():

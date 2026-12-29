@@ -77,6 +77,20 @@ class Metrics(unittest.TestCase):
         self.assertGreater(signal["auc"], 0.58)
         self.assertGreater(signal["hit_rate"], 0.55)
 
+    def test_model_has_weight_only_with_out_of_sample_edge(self):
+        m = {"mode": "day", "price": 100.0, "macd_hist": 0.0, "rsi": 50.0, "zscore": 0.0, "rvol": 1.0}
+        r = np.full(30, 0.001)
+
+        def verdict(p_up, hit_rate):
+            wf = {"ic": 0.1, "auc": 0.6, "hit_rate": hit_rate, "p_up": p_up}
+            return q.verdict(dict(m, wf=wf), m["price"] * np.ones(31), r)
+
+        for p_up in (0.0, 1.0):  # one failed edge test is enough to silence the model
+            out = verdict(p_up, hit_rate=0.49)
+            self.assertEqual((out["score"], out["size_mult"], out["veto"], out["model_quality"]), (0.0, 1.0, False, 0.0))
+        self.assertGreater(verdict(1.0, hit_rate=0.55)["score"], 0)
+        self.assertTrue(verdict(0.0, hit_rate=0.55)["veto"])
+
     def test_full_suite_shape(self):
         out = q.analyze(bars(), "5minute", mode="options")
         for k in ("rsi", "macd_hist", "zscore", "rvol", "rv_ann", "garch", "score", "size_mult", "veto"):

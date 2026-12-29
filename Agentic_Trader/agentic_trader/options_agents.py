@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import date, datetime
 
-from . import day_strategy as ds
+from . import day_strategy as ds, strategy_review
 from .paper_options import MULT, _coll
 
 MIN_OTM = 0.02
@@ -445,13 +445,15 @@ class LongOptionAgent(_Agent):
                 + (f"; skipped {', '.join(parts[:4])}" if parts else "")}
 
 
+OPTION_STRATEGIES = (VRPPuts, PutSpreads, YieldPuts, DefensivePuts, CoveredCalls, LongOptionAgent)  # selective first
+
+
 class OptionsManager:
     """Sub-manager: takes the orchestrator's options mandate, splits it across its agents, and reports back."""
 
     def __init__(self, trader):
         self.tr = trader
-        self.agents = [VRPPuts(trader), PutSpreads(trader), YieldPuts(trader), DefensivePuts(trader), CoveredCalls(trader),
-                       LongOptionAgent(trader)]  # selective agent first
+        self.agents = [cls(trader) for cls in OPTION_STRATEGIES]
 
     def report_lines(self, t):
         rep = self.tr.s.get("desk", {}).get("options_agents") or {}
@@ -490,8 +492,9 @@ class OptionsManager:
         for a in self.agents:
             a.brief = mandate.brief or {}
             room_total = min(budget - used, tr.free_cash())
+            sized = budget * strategy_review.mult(s, a.name)  # room_total still holds the team to its budget
             try:
-                out = a.run(quotes, t, equity, budget * a.share, room_total, budget)
+                out = a.run(quotes, t, equity, sized * a.share, room_total, sized)
             except Exception as exc:
                 print(f"[paper] options agent {a.name} failed:", repr(exc))
                 out = {"note": "error; see log", "opened": 0}

@@ -13,9 +13,10 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 
+from . import strategy_review
 from .day_agents import DayDesk
 from .historian import Historian
-from .options_agents import OptionsManager
+from .options_agents import OPTION_STRATEGIES, OptionsManager
 
 AGENTS = ("growth", "options", "day")
 LABELS = {"growth": "Growth agent", "options": "Options agent", "day": "Day agent"}
@@ -62,9 +63,8 @@ class Orchestrator:
     DRAWDOWN_DAY = -0.02
     DRAWDOWN_WEEK = -0.04
 
-    # weekly capital review: each team's budget moves within [FLOOR, CEIL] x its configured base, and never past
-    # a hard ceiling, so a hot week can enlarge a team but not remove the account's overall limits
-    FLOOR, CEIL, MAX_CUT, MAX_RAISE = 0.1, 1.5, 0.5, 0.3
+    # a team's budget follows its strategies (see strategy_review) but never passes a hard ceiling, so winners
+    # can enlarge a team without removing the account's overall limits
     HARD_CAP = {"growth": 0.70, "options": 0.70, "day": 0.40}
 
     def __init__(self, trader):
@@ -81,39 +81,35 @@ class Orchestrator:
             "note": "default allocations; weekly review begins after the first market session",
         })
 
+    def strategies(self):
+        return {"growth": ["core"], "options": [a.name for a in OPTION_STRATEGIES],
+                "day": list(self.tr.cfg.day_strategies)}
+
     def weekly_review(self, quotes, t, equity):
-        """Once every 7 days, resize every active team's budget by its trailing-week return on the budget it was
-        given (realized plus open): a team that lost its whole budget is cut by MAX_CUT, down to FLOOR of its base,
-        and gains raise it by up to MAX_RAISE. Teams with no activity are left alone. Returns a note or None."""
+        """Once every 7 days, grade each strategy (not each team) and resize the winners and losers. A team's
+        budget is the average of its strategies' sizes. Returns a note or None."""
         s = self.tr.s
         al = s.setdefault("alloc", {"mult": {a: 1.0 for a in AGENTS}, "ts": None, "history": []})
         last = al.get("ts")
-        if last and (t - datetime.fromisoformat(last)).total_seconds() < 7 * 86400:
+        # state saved by the older team-level review has no strategy records: convert it straight away
+        if "strategies" in al and last and (t - datetime.fromisoformat(last)).total_seconds() < 7 * 86400:
             return None
+        teams = self.strategies()
+        records, moves = strategy_review.review(
+            s, [n for names in teams.values() for n in names], quotes, t, al.get("strategies") or {})
+        mult = {a: sum(records[n]["mult"] for n in names) / len(names) if names else 1.0
+                for a, names in teams.items()}
         since = (t - timedelta(days=7)).isoformat()
-        pnl = {a: 0.0 for a in AGENTS}
-        active = {a: 0 for a in AGENTS}
+        pnl = {a: v["open"] for a, v in self.attribution(quotes, t).items()}
         for x in s["trades"]:
             a = agent_of(x)
             if a in pnl and "realized" in x and x["ts"] >= since:
                 pnl[a] += x["realized"]
-                active[a] += 1
-        for a, v in self.attribution(quotes, t).items():
-            pnl[a] += v["open"]
-        score = {a: pnl[a] / equity for a in AGENTS}
-        mult = dict(al["mult"])
-        moves = []
-        for a in AGENTS:
-            if not (active[a] >= 2 or pnl[a]):
-                continue  # no activity: left alone
-            budget = equity * min(self.HARD_CAP[a], self.base[a] * mult[a])
-            ret = pnl[a] / budget if budget else 0.0  # return on the capital the team was given
-            new = mult[a] * (1 + max(-self.MAX_CUT, min(self.MAX_RAISE, ret)))
-            mult[a] = max(self.FLOOR, min(self.CEIL, new))
-            moves.append(f"{LABELS[a]} {ret:+.1%} of budget -> {mult[a]:.0%} of base")
-        note = ("weekly review: " + "; ".join(moves)) if moves else "weekly review: no team activity; allocations unchanged"
-        al.update(mult=mult, base=dict(self.base), ts=t.isoformat(), score={a: round(score[a], 5) for a in AGENTS}, note=note)
-        al["history"] = (al["history"] + [{"ts": t.isoformat(), "mult": dict(mult), "score": al["score"]}])[-26:]
+        score = {a: round(pnl[a] / equity, 5) for a in AGENTS}
+        note = ("weekly strategy review: " + "; ".join(moves)) if moves else (
+            f"weekly strategy review: no strategy has {strategy_review.MIN_TRADES} new closed trades; unchanged")
+        al.update(strategies=records, mult=mult, base=dict(self.base), ts=t.isoformat(), score=score, note=note)
+        al["history"] = (al["history"] + [{"ts": t.isoformat(), "mult": dict(mult), "score": score}])[-26:]
         return note
 
     def budgets(self):

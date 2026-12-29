@@ -1,0 +1,4 @@
+# Only for `python -m agentic_trader.shadow_models`. On macOS, LightGBM also needs `brew install libomp`.
+-r requirements.txt
+scikit-learn>=1.6,<1.9
+lightgbm>=4.6
